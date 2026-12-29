@@ -1,0 +1,77 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { AIRPORTS } from "./airports";
+import { todayInPortugal } from "./booking-rules";
+import { toFlight } from "./flights.server";
+
+/** Flights in both directions between two airports. */
+export const getRouteFlights = createServerFn({ method: "GET" })
+  .inputValidator((d) =>
+    z.object({ from: z.string().regex(/^[A-Z]{3}$/), to: z.string().regex(/^[A-Z]{3}$/) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabasePublic } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabasePublic
+      .from("flights")
+      .select("*")
+      .eq("active", true)
+      .in("origin_code", [data.from, data.to])
+      .in("destination_code", [data.from, data.to]);
+    if (error) {
+      console.error(error);
+      throw new Error("We couldn't load flights. Please try again.");
+    }
+    return rows.map(toFlight);
+  });
+
+export const getFlightsByIds = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ ids: z.array(z.string()).max(2) }).parse(d))
+  .handler(async ({ data }) => {
+    const ids = data.ids.filter((id) => z.uuid().safeParse(id).success);
+    if (!ids.length) return [];
+    const { supabasePublic } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabasePublic.from("flights").select("*").eq("active", true).in("id", ids);
+    if (error) {
+      console.error(error);
+      throw new Error("We couldn't load your flights. Please try again.");
+    }
+    return rows.map(toFlight);
+  });
+
+export interface Deal {
+  destinationCode: string;
+  originCode: string;
+  price: number;
+}
+
+/** Cheapest one-way fare to each destination from any Portuguese airport. */
+export const getDeals = createServerFn({ method: "GET" }).handler(async (): Promise<Deal[]> => {
+  const { supabasePublic } = await import("@/integrations/supabase/client.server");
+  const { data: rows, error } = await supabasePublic
+    .from("flights")
+    .select("origin_code, destination_code, price_eur")
+    .eq("active", true)
+    .or(`departure_date.is.null,departure_date.gte.${todayInPortugal()}`)
+    .in(
+      "origin_code",
+      AIRPORTS.filter((a) => a.home).map((a) => a.code),
+    )
+    .order("price_eur")
+    .order("id");
+  if (error) {
+    console.error(error);
+    return [];
+  }
+  const deals = new Map<string, Deal>();
+  for (const row of rows) {
+    if (!deals.has(row.destination_code)) {
+      deals.set(row.destination_code, {
+        destinationCode: row.destination_code,
+        originCode: row.origin_code,
+        price: row.price_eur,
+      });
+    }
+  }
+  return [...deals.values()];
+});

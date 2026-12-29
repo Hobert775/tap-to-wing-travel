@@ -10,33 +10,213 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BaggageRouteImport } from './routes/baggage'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ManageRouteImport } from './routes/manage'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminCancellationsRouteImport } from './routes/admin.cancellations'
+import { Route as AdminFlightsRouteImport } from './routes/admin.flights'
+import { Route as BookConfirmationRouteImport } from './routes/book.confirmation'
+import { Route as BookPassengersRouteImport } from './routes/book.passengers'
+import { Route as BookReviewRouteImport } from './routes/book.review'
+import { Route as BookSeatsRouteImport } from './routes/book.seats'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BaggageRoute = BaggageRouteImport.update({
+  id: '/baggage',
+  path: '/baggage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManageRoute = ManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCancellationsRoute = AdminCancellationsRouteImport.update({
+  id: '/cancellations',
+  path: '/cancellations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFlightsRoute = AdminFlightsRouteImport.update({
+  id: '/flights',
+  path: '/flights',
+  getParentRoute: () => AdminRoute,
+} as any)
+const BookConfirmationRoute = BookConfirmationRouteImport.update({
+  id: '/book/confirmation',
+  path: '/book/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookPassengersRoute = BookPassengersRouteImport.update({
+  id: '/book/passengers',
+  path: '/book/passengers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookReviewRoute = BookReviewRouteImport.update({
+  id: '/book/review',
+  path: '/book/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookSeatsRoute = BookSeatsRouteImport.update({
+  id: '/book/seats',
+  path: '/book/seats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/baggage': typeof BaggageRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/manage': typeof ManageRoute
+  '/search': typeof SearchRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cancellations': typeof AdminCancellationsRoute
+  '/admin/flights': typeof AdminFlightsRoute
+  '/book/confirmation': typeof BookConfirmationRoute
+  '/book/passengers': typeof BookPassengersRoute
+  '/book/review': typeof BookReviewRoute
+  '/book/seats': typeof BookSeatsRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/baggage': typeof BaggageRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/manage': typeof ManageRoute
+  '/search': typeof SearchRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cancellations': typeof AdminCancellationsRoute
+  '/admin/flights': typeof AdminFlightsRoute
+  '/book/confirmation': typeof BookConfirmationRoute
+  '/book/passengers': typeof BookPassengersRoute
+  '/book/review': typeof BookReviewRoute
+  '/book/seats': typeof BookSeatsRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/baggage': typeof BaggageRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/manage': typeof ManageRoute
+  '/search': typeof SearchRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cancellations': typeof AdminCancellationsRoute
+  '/admin/flights': typeof AdminFlightsRoute
+  '/book/confirmation': typeof BookConfirmationRoute
+  '/book/passengers': typeof BookPassengersRoute
+  '/book/review': typeof BookReviewRoute
+  '/book/seats': typeof BookSeatsRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/baggage'
+    | '/contact'
+    | '/faq'
+    | '/manage'
+    | '/search'
+    | '/admin/bookings'
+    | '/admin/cancellations'
+    | '/admin/flights'
+    | '/book/confirmation'
+    | '/book/passengers'
+    | '/book/review'
+    | '/book/seats'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/baggage'
+    | '/contact'
+    | '/faq'
+    | '/manage'
+    | '/search'
+    | '/admin/bookings'
+    | '/admin/cancellations'
+    | '/admin/flights'
+    | '/book/confirmation'
+    | '/book/passengers'
+    | '/book/review'
+    | '/book/seats'
+    | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/baggage'
+    | '/contact'
+    | '/faq'
+    | '/manage'
+    | '/search'
+    | '/admin/bookings'
+    | '/admin/cancellations'
+    | '/admin/flights'
+    | '/book/confirmation'
+    | '/book/passengers'
+    | '/book/review'
+    | '/book/seats'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  BaggageRoute: typeof BaggageRoute
+  ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
+  ManageRoute: typeof ManageRoute
+  SearchRoute: typeof SearchRoute
+  BookConfirmationRoute: typeof BookConfirmationRoute
+  BookPassengersRoute: typeof BookPassengersRoute
+  BookReviewRoute: typeof BookReviewRoute
+  BookSeatsRoute: typeof BookSeatsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +228,135 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/baggage': {
+      id: '/baggage'
+      path: '/baggage'
+      fullPath: '/baggage'
+      preLoaderRoute: typeof BaggageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage': {
+      id: '/manage'
+      path: '/manage'
+      fullPath: '/manage'
+      preLoaderRoute: typeof ManageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings': {
+      id: '/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AdminBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cancellations': {
+      id: '/admin/cancellations'
+      path: '/cancellations'
+      fullPath: '/admin/cancellations'
+      preLoaderRoute: typeof AdminCancellationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/flights': {
+      id: '/admin/flights'
+      path: '/flights'
+      fullPath: '/admin/flights'
+      preLoaderRoute: typeof AdminFlightsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/book/confirmation': {
+      id: '/book/confirmation'
+      path: '/book/confirmation'
+      fullPath: '/book/confirmation'
+      preLoaderRoute: typeof BookConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/passengers': {
+      id: '/book/passengers'
+      path: '/book/passengers'
+      fullPath: '/book/passengers'
+      preLoaderRoute: typeof BookPassengersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/review': {
+      id: '/book/review'
+      path: '/book/review'
+      fullPath: '/book/review'
+      preLoaderRoute: typeof BookReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/seats': {
+      id: '/book/seats'
+      path: '/book/seats'
+      fullPath: '/book/seats'
+      preLoaderRoute: typeof BookSeatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminCancellationsRoute: typeof AdminCancellationsRoute
+  AdminFlightsRoute: typeof AdminFlightsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminBookingsRoute: AdminBookingsRoute,
+  AdminCancellationsRoute: AdminCancellationsRoute,
+  AdminFlightsRoute: AdminFlightsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  BaggageRoute: BaggageRoute,
+  ContactRoute: ContactRoute,
+  FaqRoute: FaqRoute,
+  ManageRoute: ManageRoute,
+  SearchRoute: SearchRoute,
+  BookConfirmationRoute: BookConfirmationRoute,
+  BookPassengersRoute: BookPassengersRoute,
+  BookReviewRoute: BookReviewRoute,
+  BookSeatsRoute: BookSeatsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

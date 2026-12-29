@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798558280534,
+      "tag": "0000_flights_and_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798558597350,
+      "tag": "0001_booking_seats",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798558858329,
+      "tag": "0002_admin_dashboard",
+      "breakpoints": true
+    }
+  ]
+}
