@@ -18,3 +18,6 @@
 - [ ] Real support email and phone for the Contact page (waiting on owner)
 - [x] Search any airport in the world by typing; book any route
 - [x] Mobile friendly on every page
+- [x] Portuguese / English switch across customer pages, bookings and accounts
+- [x] Airport search recognizes Portuguese city and country names
+- [x] Check Portuguese booking, account screens, language persistence and phone layouts
