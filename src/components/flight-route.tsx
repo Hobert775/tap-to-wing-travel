@@ -2,10 +2,27 @@ import { Plane } from "lucide-react";
 
 import { formatDuration, stopsLabel, type Flight } from "@/lib/booking-rules";
 import { useI18n } from "@/lib/i18n";
+import { isStopoverEligible, nightsLabel, stopoverHubLabel } from "@/lib/stopover";
 
 /** Departure → arrival line, shared by result cards and itineraries. */
-export function FlightRoute({ flight }: { flight: Flight }) {
+export function FlightRoute({
+  flight,
+  stopoverNights,
+}: {
+  flight: Flight;
+  stopoverNights?: number;
+}) {
   const { lang, t, city } = useI18n();
+  const hasStopover = !!stopoverNights && isStopoverEligible(flight);
+  const durationText = hasStopover
+    ? `${formatDuration(flight.durationMinutes)} + ${nightsLabel(stopoverNights, lang)}`
+    : formatDuration(flight.durationMinutes);
+  const stopText = hasStopover
+    ? lang === "pt"
+      ? `${nightsLabel(stopoverNights, lang)} em ${stopoverHubLabel(flight, lang)}`
+      : `${nightsLabel(stopoverNights, lang)} in ${stopoverHubLabel(flight, lang)}`
+    : stopsLabel(flight, lang);
+
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
       <div>
@@ -14,9 +31,7 @@ export function FlightRoute({ flight }: { flight: Flight }) {
         <p className="sr-only">{city(flight.originCity)}</p>
       </div>
       <div className="min-w-0 text-center">
-        <p className="text-xs font-semibold text-muted-foreground">
-          {formatDuration(flight.durationMinutes)}
-        </p>
+        <p className="text-xs font-semibold text-muted-foreground">{durationText}</p>
         <div className="my-1 flex items-center gap-1 text-ring" aria-hidden="true">
           <span className="size-1.5 rounded-full bg-current" />
           <span className="h-px flex-1 border-t border-dashed border-current" />
@@ -28,7 +43,7 @@ export function FlightRoute({ flight }: { flight: Flight }) {
           ))}
           <Plane className="size-4 rotate-45 fill-current" />
         </div>
-        <p className="text-xs font-bold text-balance">{stopsLabel(flight, lang)}</p>
+        <p className="text-xs font-bold text-balance">{stopText}</p>
       </div>
       <div className="text-right">
         <p className="text-2xl font-extrabold tabular-nums">

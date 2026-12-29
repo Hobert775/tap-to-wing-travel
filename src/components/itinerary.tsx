@@ -9,11 +9,13 @@ export function ItineraryLeg({
   flight,
   date,
   seats,
+  stopoverNights,
 }: {
   label: string;
   flight: Flight;
   date: string;
   seats?: string[] | undefined;
+  stopoverNights?: number | undefined;
 }) {
   const { t, price, date: formatted, city } = useI18n();
   return (
@@ -30,7 +32,7 @@ export function ItineraryLeg({
           {formatted(date)} · {flight.airline} {flight.flightNumber} · {flight.aircraft}
         </p>
       </div>
-      <FlightRoute flight={flight} />
+      <FlightRoute flight={flight} stopoverNights={stopoverNights} />
       {seats?.length ? (
         <div className="flex flex-wrap items-center gap-2" data-testid="seat-list">
           <span className="text-xs font-bold text-muted-foreground">

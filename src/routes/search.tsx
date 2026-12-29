@@ -9,6 +9,7 @@ import { FlightHelper } from "@/components/flight-helper";
 import { FlightRoute } from "@/components/flight-route";
 import { RouteError, RouteNotFound } from "@/components/route-messages";
 import { SearchForm } from "@/components/search-form";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -32,6 +33,7 @@ import {
 } from "@/lib/booking-rules";
 import { routeFlightsQuery } from "@/lib/flight-queries";
 import { getT, useI18n } from "@/lib/i18n";
+import { STOPOVER_HUB, isStopoverEligible, nightsLabel } from "@/lib/stopover";
 
 const searchSchema = z.object({
   from: z.string().default("").catch(""),
@@ -44,6 +46,7 @@ const searchSchema = z.object({
   time: z.array(z.string()).optional().catch(undefined),
   max: z.number().optional().catch(undefined),
   sort: z.string().optional().catch(undefined),
+  stopover: z.number().int().min(1).max(5).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/search")({
@@ -103,7 +106,7 @@ function Results() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [editing, setEditing] = useState(false);
-  const { t, price, date: formatted, city } = useI18n();
+  const { lang, t, price, date: formatted, city } = useI18n();
   const { data: flights } = useSuspenseQuery(routeFlightsQuery(search.from, search.to));
   const pax = Math.max(1, Math.min(MAX_PASSENGERS, Math.round(search.pax)));
   const roundTrip = !!search.ret;
@@ -173,6 +176,7 @@ function Results() {
         depart: search.depart,
         pax,
         ...(chosen && search.ret ? { back: flight.id, ret: search.ret } : {}),
+        ...(search.stopover ? { stopover: search.stopover } : {}),
       },
     });
   }
@@ -212,6 +216,7 @@ function Results() {
                   depart: search.depart,
                   ret: search.ret,
                   pax,
+                  stopover: search.stopover,
                 }}
               />
             </div>
@@ -238,6 +243,19 @@ function Results() {
         </div>
 
         <section aria-label={t("Flights")} className="order-1 min-w-0 lg:order-2">
+          {search.stopover ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ring/30 bg-sky-soft/60 p-4">
+              <p className="text-sm font-semibold">
+                {lang === "pt"
+                  ? `Escala prolongada ativa: ${nightsLabel(search.stopover, lang)} em ${STOPOVER_HUB.cityPt} sem custo extra na tarifa`
+                  : `Stopover active: ${nightsLabel(search.stopover, lang)} in ${STOPOVER_HUB.city} at no extra airfare`}
+              </p>
+              <Button variant="link" size="sm" onClick={() => update({ stopover: undefined })}>
+                {lang === "pt" ? "Remover" : "Remove"}
+              </Button>
+            </div>
+          ) : null}
+
           {chosen ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-soft p-4">
               <p className="text-sm">
@@ -322,10 +340,17 @@ function Results() {
                   className="grid rounded-3xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-ring hover:shadow-lift md:grid-cols-[minmax(0,1fr)_12rem]"
                 >
                   <div className="p-5 sm:p-6">
-                    <p className="mb-4 text-xs font-bold text-muted-foreground">
-                      {flight.airline} · {flight.flightNumber} · {flight.aircraft}
-                    </p>
-                    <FlightRoute flight={flight} />
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-muted-foreground">
+                        {flight.airline} · {flight.flightNumber} · {flight.aircraft}
+                      </p>
+                      {isStopoverEligible(flight) ? (
+                        <Badge variant="secondary" className="rounded-full text-xs font-bold">
+                          {lang === "pt" ? "Elegível para stopover" : "Stopover eligible"}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <FlightRoute flight={flight} stopoverNights={search.stopover} />
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-dashed border-border p-5 md:flex-col md:justify-center md:border-t-0 md:border-l">
                     <div className="md:text-center">

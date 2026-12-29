@@ -209,3 +209,29 @@ export async function sendContactEnquiryEmail(input: {
     html,
   });
 }
+
+export async function sendLoyaltyWelcomeEmail(input: {
+  lang: Lang;
+  firstName: string;
+  lastName: string;
+  email: string;
+  memberId: string;
+  homeAirport: string;
+}): Promise<EmailSendResult> {
+  const pt = input.lang === "pt";
+  const fullName = `${input.firstName} ${input.lastName}`.trim();
+  const subject = pt
+    ? `Bem-vindo ao TAPSKY Miles (${input.memberId})`
+    : `Welcome to TAPSKY Miles (${input.memberId})`;
+  const heading = pt ? "Bem-vindo ao TAPSKY Miles" : "Welcome to TAPSKY Miles";
+  const body = pt
+    ? `Olá ${fullName}, a sua inscrição gratuita está concluída. O seu número de membro é ${input.memberId} (aeroporto base: ${input.homeAirport}) e recebeu 1.000 milhas de boas-vindas.`
+    : `Hello ${fullName}, your free membership is active. Your member number is ${input.memberId} (home base: ${input.homeAirport}) and you've earned 1,000 welcome miles.`;
+
+  return sendEmail({
+    to: input.email,
+    subject,
+    text: `${heading}\n\n${body}`,
+    html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;color:#0f172a;line-height:1.5"><h1 style="font-size:20px">${escapeHtml(heading)}</h1><p>${escapeHtml(body)}</p></div>`,
+  });
+}

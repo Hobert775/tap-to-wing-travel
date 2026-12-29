@@ -86,3 +86,12 @@ export const contactEnquirySchema = z.object({
 });
 
 export type ContactEnquiry = z.output<typeof contactEnquirySchema>;
+
+export const loyaltySignupSchema = z.object({
+  firstName: name("first name"),
+  lastName: name("last name"),
+  email,
+  homeAirport: z.enum(["LIS", "OPO", "FAO"]),
+});
+
+export type LoyaltySignup = z.output<typeof loyaltySignupSchema>;

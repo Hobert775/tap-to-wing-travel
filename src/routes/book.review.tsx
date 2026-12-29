@@ -183,6 +183,7 @@ function Review({ trip }: { trip: Trip }) {
         returnDate={search.ret}
         passengers={search.pax}
         seats={seats}
+        stopoverNights={search.stopover}
       />
     </div>
   );

@@ -63,6 +63,7 @@ function PassengersPage() {
               departureDate={search.depart}
               returnDate={search.ret}
               passengers={search.pax}
+              stopoverNights={search.stopover}
             />
           </div>
         )}

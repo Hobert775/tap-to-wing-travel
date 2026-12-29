@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { accountQuery } from "@/lib/account";
@@ -15,9 +21,12 @@ export const NAV_LINKS = [
   { to: "/", label: "Book a flight" },
   { to: "/manage", label: "Manage booking" },
   { to: "/baggage", label: "Baggage" },
+  { to: "/loyalty", label: "Loyalty" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+export const PLAN_LINKS = [{ to: "/stopover", label: "Lisbon Stopover" }] as const;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -42,6 +51,19 @@ export function SiteHeader() {
               {t(link.label)}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex cursor-pointer items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold text-navy-foreground/75 transition-colors hover:bg-navy-foreground/10 hover:text-navy-foreground">
+              {t("Plan")}
+              <ChevronDown className="size-3.5" aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {PLAN_LINKS.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to}>{t(item.label)}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {account ? (
             <>
               <Link
@@ -89,6 +111,19 @@ export function SiteHeader() {
                     className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
                   >
                     {t(link.label)}
+                  </Link>
+                ))}
+                <div className="px-4 pt-2 pb-1 text-xs font-bold uppercase tracking-wider text-navy-foreground/50">
+                  {t("Plan")}
+                </div>
+                {PLAN_LINKS.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
+                  >
+                    {t(item.label)}
                   </Link>
                 ))}
                 {account ? (
