@@ -5,6 +5,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { FlightFiltersPanel } from "@/components/flight-filters";
+import { FlightHelper } from "@/components/flight-helper";
 import { FlightRoute } from "@/components/flight-route";
 import { RouteError, RouteNotFound } from "@/components/route-messages";
 import { SearchForm } from "@/components/search-form";
@@ -84,9 +85,14 @@ function SearchPage() {
 
   if (!valid) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <h1 className="mb-6 text-3xl font-semibold">{t("Where would you like to go?")}</h1>
-        <SearchForm />
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+        <div>
+          <h1 className="mb-6 text-3xl font-semibold">{t("Where would you like to go?")}</h1>
+          <SearchForm />
+        </div>
+        <div className="max-w-xl">
+          <FlightHelper />
+        </div>
       </div>
     );
   }
@@ -213,20 +219,25 @@ function Results() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="hidden h-fit rounded-3xl border border-border p-6 shadow-soft lg:block">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">{t("Filters")}</h2>
-            {activeFilters ? (
-              <Button variant="link" size="xs" onClick={clearFilters}>
-                {t("Clear")}
-              </Button>
-            ) : null}
-          </div>
-          {panel}
-        </aside>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="order-2 space-y-6 lg:order-1">
+          <aside className="hidden h-fit rounded-3xl border border-border p-6 shadow-soft lg:block">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-xl font-semibold">{t("Filters")}</h2>
+              {activeFilters ? (
+                <Button variant="link" size="xs" onClick={clearFilters}>
+                  {t("Clear")}
+                </Button>
+              ) : null}
+            </div>
+            {panel}
+          </aside>
+          <FlightHelper
+            routeContext={`${origin} -> ${destination}, ${formatted(date)}, ${pax} pax`}
+          />
+        </div>
 
-        <section aria-label={t("Flights")} className="min-w-0">
+        <section aria-label={t("Flights")} className="order-1 min-w-0 lg:order-2">
           {chosen ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-soft p-4">
               <p className="text-sm">

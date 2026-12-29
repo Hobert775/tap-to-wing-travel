@@ -69,3 +69,20 @@ export const flightInputSchema = z.object({
 });
 
 export type FlightInput = z.output<typeof flightInputSchema>;
+
+export const contactEnquirySchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(100),
+  email,
+  reference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine(
+      (v) => v === "" || /^TS[A-Z0-9]{6}$/.test(v),
+      "A booking reference is TS followed by 6 characters.",
+    ),
+  subject: z.string().trim().min(2, "Enter a subject.").max(140),
+  message: z.string().trim().min(5, "Enter your message.").max(2000),
+});
+
+export type ContactEnquiry = z.output<typeof contactEnquirySchema>;

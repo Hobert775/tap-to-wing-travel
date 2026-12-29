@@ -6,8 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { generateReference, quoteBooking, type Flight } from "./booking-rules";
+import { sendBookingConfirmationEmail } from "./bookings.functions";
 import { fetchAll } from "./fetch-all";
 import { toFlight } from "./flight-row";
+import { getLang } from "./i18n/lang";
 import type { Passenger } from "./schemas";
 import { seatsFee } from "./seats";
 
@@ -38,6 +40,53 @@ function toBooking(row: BookingRow) {
     outbound: toFlight(row.outbound),
     inbound: row.inbound ? toFlight(row.inbound) : null,
   };
+}
+
+function toFlightEmailSummary(flight: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime">) {
+  return {
+    flightNumber: flight.flightNumber,
+    originCode: flight.originCode,
+    destinationCode: flight.destinationCode,
+    departureTime: flight.departureTime,
+    arrivalTime: flight.arrivalTime,
+  };
+}
+
+function notifyBookingEmail(
+  kind: "confirmed" | "cancelled",
+  booking: {
+    reference: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    passengers: number;
+    departureDate: string;
+    returnDate: string | null;
+    outboundSeats: string[];
+    returnSeats: string[];
+    total: number;
+    outbound: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime">;
+    inbound: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime"> | null;
+  },
+) {
+  void sendBookingConfirmationEmail({
+    data: {
+      kind,
+      lang: getLang(),
+      reference: booking.reference,
+      firstName: booking.firstName,
+      lastName: booking.lastName,
+      email: booking.email,
+      passengers: booking.passengers,
+      departureDate: booking.departureDate,
+      returnDate: booking.returnDate,
+      outboundSeats: booking.outboundSeats,
+      returnSeats: booking.returnSeats,
+      total: booking.total,
+      outbound: toFlightEmailSummary(booking.outbound),
+      inbound: booking.inbound ? toFlightEmailSummary(booking.inbound) : null,
+    },
+  }).catch((err) => console.error(err));
 }
 
 export type Booking = ReturnType<typeof toBooking>;
@@ -82,7 +131,23 @@ export async function createBooking(input: {
       seat_fee_eur: seatFee,
       total_price_eur: quote.total + seatFee,
     });
-    if (!error) return { ok: true, reference };
+    if (!error) {
+      notifyBookingEmail("confirmed", {
+        reference,
+        firstName: passenger.firstName,
+        lastName: passenger.lastName,
+        email: passenger.email,
+        passengers,
+        departureDate,
+        returnDate,
+        outboundSeats,
+        returnSeats,
+        total: quote.total + seatFee,
+        outbound,
+        inbound,
+      });
+      return { ok: true, reference };
+    }
     if (error.code === "P0001") return { ok: false, error: error.message };
     // Someone else booked one of these seats first.
     if (error.code === "23505" && error.message.includes("booked_seats")) {
@@ -121,7 +186,11 @@ export async function cancelBooking(reference: string, lastName: string): Promis
     console.error(error);
     throw new Error("We couldn't cancel your booking. Please try again.");
   }
-  return findBooking(reference, lastName);
+  const cancelled = await findBooking(reference, lastName);
+  if (cancelled) {
+    notifyBookingEmail("cancelled", cancelled);
+  }
+  return cancelled;
 }
 
 export async function listMyBookings(userId: string): Promise<Booking[]> {
@@ -143,9 +212,11 @@ export async function cancelMyBooking(id: string): Promise<void> {
     .from("bookings")
     .update({ status: "cancelled" })
     .eq("id", id)
-    .select("id");
+    .select(BOOKING_SELECT);
   if (error || !data.length) {
     console.error(error);
     throw new Error("We couldn't cancel your booking. Please try again.");
   }
+  const cancelled = toBooking(data[0] as unknown as BookingRow);
+  notifyBookingEmail("cancelled", cancelled);
 }

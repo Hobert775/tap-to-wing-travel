@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { translate } from "@/lib/i18n";
 import { pickLang } from "@/lib/i18n/lang";
-import { passengerSchema, signUpSchema } from "@/lib/schemas";
+import { contactEnquirySchema, passengerSchema, signUpSchema } from "@/lib/schemas";
 
 describe("Portuguese", () => {
   it("is shown to a Portuguese browser, unless the traveller chose English", () => {
@@ -18,6 +18,13 @@ describe("Portuguese", () => {
     const messages = [
       ...(passengerSchema.safeParse(empty).error?.issues ?? []),
       ...(signUpSchema.safeParse({ email: "no", password: "1" }).error?.issues ?? []),
+      ...(contactEnquirySchema.safeParse({
+        name: "",
+        email: "no",
+        reference: "bad",
+        subject: "",
+        message: "",
+      }).error?.issues ?? []),
     ].map((issue) => issue.message);
 
     expect(messages.length).toBeGreaterThan(4);

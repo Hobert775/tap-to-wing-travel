@@ -298,8 +298,8 @@ export const PT = {
 
   // Contact page
   "Contact | TAPSKY Airlines": "Contactos | TAPSKY Airlines",
-  "Get in touch with TAPSKY Airlines by phone or email.":
-    "Contacte a TAPSKY Airlines por telefone ou email.",
+  "Get in touch with TAPSKY Airlines by phone, email or our contact form.":
+    "Contacte a TAPSKY Airlines por telefone, email ou pelo formulário de contacto.",
   "Contact us": "Contacte-nos",
   "We're glad to help before, during and after your trip.":
     "Temos todo o gosto em ajudar antes, durante e depois da viagem.",
@@ -356,4 +356,7 @@ export const PT = {
   "Use at least 8 characters.": "Use pelo menos 8 caracteres.",
   "Use up to 72 characters.": "Use no máximo 72 caracteres.",
   "Enter your password.": "Introduza a palavra-passe.",
+  "Enter your name.": "Introduza o seu nome.",
+  "Enter a subject.": "Introduza um assunto.",
+  "Enter your message.": "Introduza a sua mensagem.",
 } as const;
