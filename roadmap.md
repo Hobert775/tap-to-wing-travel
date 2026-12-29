@@ -16,3 +16,5 @@
 - [x] Admin bookings table filtered in the database, not in the browser
 - [x] Check access rules and screens in the preview
 - [ ] Real support email and phone for the Contact page (waiting on owner)
+- [x] Search any airport in the world by typing; book any route
+- [x] Mobile friendly on every page

@@ -53,19 +53,23 @@ function CancellationsPage() {
                 <TableBody>
                   {rows.map((b) => (
                     <TableRow key={b.id}>
-                      <TableCell className="font-extrabold tracking-wide">{b.reference}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="Reference" className="font-extrabold tracking-wide">
+                        {b.reference}
+                      </TableCell>
+                      <TableCell data-label="Passenger">
                         {b.name}
                         <span className="block text-xs text-muted-foreground">{b.email}</span>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
+                      <TableCell data-label="Route" className="whitespace-nowrap">
                         {b.originCode} {b.returnDate ? "⇄" : "→"} {b.destinationCode}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
+                      <TableCell data-label="Cancelled on" className="whitespace-nowrap">
                         {b.cancelledAt ? formatDate(b.cancelledAt.slice(0, 10)) : "—"}
                       </TableCell>
-                      <TableCell className="font-bold">{formatPrice(b.total)}</TableCell>
-                      <TableCell>
+                      <TableCell data-label="Amount" className="font-bold">
+                        {formatPrice(b.total)}
+                      </TableCell>
+                      <TableCell data-label="Refunded">
                         <Switch
                           aria-label={`Refund processed for ${b.reference}`}
                           checked={

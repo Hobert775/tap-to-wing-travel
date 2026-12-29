@@ -1,11 +1,12 @@
-import { getAirport } from "./airports";
-
 export interface Flight {
   id: string;
   flightNumber: string;
   airline: string;
   originCode: string;
+  originCity: string;
+  originTimeZone: string;
   destinationCode: string;
+  destinationCity: string;
   /** Local time at the origin, HH:MM. */
   departureTime: string;
   /** Local time at the destination, HH:MM. */
@@ -97,8 +98,7 @@ export function fliesOn(flight: Flight, date: string): boolean {
 }
 
 export function hasDeparted(flight: Flight, date: string, now: Date = new Date()): boolean {
-  const zone = getAirport(flight.originCode)?.timeZone ?? "Europe/Lisbon";
-  return `${date} ${flight.departureTime}` <= localNow(zone, now);
+  return `${date} ${flight.departureTime}` <= localNow(flight.originTimeZone, now);
 }
 
 /** The return must leave after the outbound flight lands (both in destination local time). */

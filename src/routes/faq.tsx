@@ -31,8 +31,8 @@ const SECTIONS = [
     title: "Booking",
     items: [
       [
-        "Which airports do you fly from?",
-        "Lisbon, Porto and Faro, to Paris, London, New York, Dubai, Beijing, Tokyo and Sydney, and back.",
+        "Where do you fly?",
+        "Anywhere in the world. Search for any airport by city, airport name, country or three-letter code. TAPSKY is based in Lisbon, Porto and Faro.",
       ],
       [
         "Do I pay when I book?",

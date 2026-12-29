@@ -6,16 +6,15 @@ import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AIRPORTS, getAirport, isServedRoute } from "@/lib/airports";
+import { isRoute } from "@/lib/airports";
 import { MAX_PASSENGERS, addDays, todayInPortugal } from "@/lib/booking-rules";
 import { cn } from "@/lib/utils";
 
+import { AirportField } from "./airport-field";
 import { DateField } from "./date-field";
 
 const TRIGGER = "h-12 rounded-xl bg-background text-sm font-semibold shadow-none";
@@ -26,45 +25,6 @@ export interface SearchValues {
   depart?: string;
   ret?: string | undefined;
   pax?: number;
-}
-
-function AirportSelect({
-  id,
-  value,
-  placeholder,
-  options,
-  onChange,
-}: {
-  id: string;
-  value: string;
-  placeholder: string;
-  options: typeof AIRPORTS;
-  onChange: (value: string) => void;
-}) {
-  const groups = [
-    { label: "Portugal", airports: options.filter((a) => a.home) },
-    { label: "Worldwide", airports: options.filter((a) => !a.home) },
-  ].filter((g) => g.airports.length);
-
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className={TRIGGER}>
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {groups.map((group) => (
-          <SelectGroup key={group.label}>
-            <SelectLabel>{group.label}</SelectLabel>
-            {group.airports.map((a) => (
-              <SelectItem key={a.code} value={a.code}>
-                {a.city} ({a.code})
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }
 
 function Field({
@@ -101,15 +61,6 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
   const [pax, setPax] = useState(String(initial.pax || 1));
   const [error, setError] = useState("");
 
-  const fromIsHome = getAirport(from)?.home ?? true;
-  const destinations = AIRPORTS.filter((a) => a.home !== fromIsHome);
-
-  function changeFrom(value: string) {
-    setFrom(value);
-    if (to && !isServedRoute(value, to)) setTo("");
-    setError("");
-  }
-
   function changeDepart(value: string) {
     setDepart(value);
     if (ret < value) setRet(addDays(value, 7));
@@ -117,8 +68,8 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isServedRoute(from, to)) {
-      setError("Choose where you're flying to.");
+    if (!isRoute(from, to)) {
+      setError(to ? "Choose two different airports." : "Choose where you're flying to.");
       return;
     }
     setError("");
@@ -133,7 +84,11 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
       onSubmit={submit}
       className="rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-lift sm:p-6"
     >
-      <div role="group" aria-label="Trip type" className="mb-4 inline-flex rounded-full bg-muted p-1">
+      <div
+        role="group"
+        aria-label="Trip type"
+        className="mb-4 inline-flex rounded-full bg-muted p-1"
+      >
         {[
           { label: "Round trip", value: true },
           { label: "One way", value: false },
@@ -156,21 +111,24 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-12">
-        <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 lg:col-span-12 xl:col-span-5">
+        <div className="col-span-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end lg:col-span-12 xl:col-span-5">
           <Field label="From" htmlFor="from">
-            <AirportSelect
+            <AirportField
               id="from"
+              label="From"
               value={from}
               placeholder="Departure"
-              options={AIRPORTS}
-              onChange={changeFrom}
+              onChange={(value) => {
+                setFrom(value);
+                setError("");
+              }}
             />
           </Field>
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="mb-1.5 rounded-full"
+            className="justify-self-end rounded-full sm:mb-1.5 sm:justify-self-auto"
             aria-label="Swap departure and destination"
             disabled={!to}
             onClick={() => {
@@ -178,14 +136,14 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
               setTo(from);
             }}
           >
-            <ArrowRightLeft />
+            <ArrowRightLeft className="rotate-90 sm:rotate-0" />
           </Button>
           <Field label="To" htmlFor="to">
-            <AirportSelect
+            <AirportField
               id="to"
+              label="To"
               value={to}
               placeholder="Where to?"
-              options={destinations}
               onChange={(value) => {
                 setTo(value);
                 setError("");
@@ -197,13 +155,7 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
           <DateField id="depart" value={depart} min={today} onChange={changeDepart} />
         </Field>
         <Field label="Return" htmlFor="return" className="lg:col-span-4 xl:col-span-2">
-          <DateField
-            id="return"
-            value={ret}
-            min={depart}
-            onChange={setRet}
-            disabled={!roundTrip}
-          />
+          <DateField id="return" value={ret} min={depart} onChange={setRet} disabled={!roundTrip} />
         </Field>
         <Field label="Passengers" htmlFor="passengers" className="lg:col-span-2 xl:col-span-1">
           <Select value={pax} onValueChange={setPax}>

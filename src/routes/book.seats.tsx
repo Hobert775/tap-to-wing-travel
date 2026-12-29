@@ -7,7 +7,6 @@ import { BookingSteps } from "@/components/booking-steps";
 import { SeatLegend, SeatMap } from "@/components/seat-map";
 import { TripGuard, type Trip } from "@/components/trip-guard";
 import { Button } from "@/components/ui/button";
-import { cityName } from "@/lib/airports";
 import { getOccupiedSeats } from "@/lib/bookings.functions";
 import { formatPrice } from "@/lib/booking-rules";
 import { seatFee, seatsFee } from "@/lib/seats";
@@ -163,8 +162,8 @@ function SeatPicker({ trip }: { trip: Trip }) {
           <SeatLegend />
           <div className="border-t border-border pt-5">
             <p className="text-sm font-extrabold">
-              {active.label}: {cityName(active.flight.originCode)} to{" "}
-              {cityName(active.flight.destinationCode)}
+              {active.label}: {active.flight.originCity} to{" "}
+              {active.flight.destinationCity}
             </p>
             <p className="text-xs text-muted-foreground">
               {active.flight.flightNumber} · {selected.length} of {pax} chosen

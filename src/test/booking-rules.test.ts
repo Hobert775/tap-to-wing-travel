@@ -7,6 +7,7 @@ import {
   quoteBooking,
   type Flight,
 } from "@/lib/booking-rules";
+import { isRoute } from "@/lib/airports";
 import { checkSeats, seatsFee } from "@/lib/seats";
 
 const flight = (over: Partial<Flight>): Flight => ({
@@ -14,7 +15,10 @@ const flight = (over: Partial<Flight>): Flight => ({
   flightNumber: "TS101",
   airline: "TAPSKY Airlines",
   originCode: "LIS",
+  originCity: "Lisbon",
+  originTimeZone: "Europe/Lisbon",
   destinationCode: "CDG",
+  destinationCity: "Paris",
   departureTime: "10:00",
   arrivalTime: "13:30",
   arrivalDayOffset: 0,
@@ -117,5 +121,13 @@ describe("seat selection", () => {
     expect(checkSeats(["12A", "12C", "12D"], 2, occupied)).not.toBeNull();
     expect(checkSeats(["12A", "12B"], 2, occupied)).not.toBeNull();
     expect(checkSeats(["12A", "12C"], 2, occupied)).toBeNull();
+  });
+});
+
+describe("routes", () => {
+  it("allows flying between any two different airports in the world", () => {
+    expect(isRoute("NBO", "GRU")).toBe(true);
+    expect(isRoute("OPO", "LIS")).toBe(true);
+    expect(isRoute("LIS", "LIS")).toBe(false);
   });
 });

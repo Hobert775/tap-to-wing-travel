@@ -1,4 +1,3 @@
-import { cityName } from "@/lib/airports";
 import { formatDate, formatPrice, type Flight } from "@/lib/booking-rules";
 import { seatFee } from "@/lib/seats";
 
@@ -19,7 +18,7 @@ export function ItineraryLeg({
     <div className="space-y-4">
       <div>
         <p className="text-sm font-extrabold">
-          {label}: {cityName(flight.originCode)} to {cityName(flight.destinationCode)}
+          {label}: {flight.originCity} to {flight.destinationCity}
         </p>
         <p className="text-xs text-muted-foreground">
           {formatDate(date)} · {flight.airline} {flight.flightNumber} · {flight.aircraft}

@@ -42,6 +42,49 @@ export type Database = {
         }
         Relationships: []
       }
+      airports: {
+        Row: {
+          city: string
+          country: string
+          country_code: string
+          iata_code: string
+          keywords: string
+          latitude: number
+          longitude: number
+          name: string
+          search_text: string | null
+          size_rank: number
+          time_zone: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          country: string
+          country_code: string
+          iata_code: string
+          keywords?: string
+          latitude: number
+          longitude: number
+          name: string
+          search_text?: never
+          size_rank: number
+          time_zone: string
+        }
+        Update: {
+          city?: string
+          country?: string
+          country_code?: string
+          iata_code?: string
+          keywords?: string
+          latitude?: number
+          longitude?: number
+          name?: string
+          search_text?: never
+          size_rank?: number
+          time_zone?: string
+        }
+        Relationships: []
+      }
       booked_seats: {
         Row: {
           booking_id: string
@@ -181,6 +224,7 @@ export type Database = {
           airline: string
           arrival_day_offset: number
           arrival_time: string
+          auto: boolean
           created_at: string
           departure_date: string | null
           departure_time: string
@@ -191,6 +235,7 @@ export type Database = {
           id: string
           origin_city: string
           origin_code: string
+          origin_time_zone: string
           price_eur: number
           stop_cities: string | null
           stops: number
@@ -203,6 +248,7 @@ export type Database = {
           airline?: string
           arrival_day_offset?: number
           arrival_time: string
+          auto?: boolean
           created_at?: string
           departure_date?: string | null
           departure_time: string
@@ -213,6 +259,7 @@ export type Database = {
           id?: string
           origin_city: string
           origin_code: string
+          origin_time_zone?: string
           price_eur: number
           stop_cities?: string | null
           stops?: number
@@ -224,6 +271,7 @@ export type Database = {
           airline?: string
           arrival_day_offset?: number
           arrival_time?: string
+          auto?: boolean
           created_at?: string
           departure_date?: string | null
           departure_time?: string
@@ -234,6 +282,7 @@ export type Database = {
           id?: string
           origin_city?: string
           origin_code?: string
+          origin_time_zone?: string
           price_eur?: number
           stop_cities?: string | null
           stops?: number
@@ -289,6 +338,12 @@ export type Database = {
         Args: { _last_name: string; _reference: string }
         Returns: boolean
       }
+      distance_km: { Args: { _from: string; _to: string }; Returns: number }
+      ensure_route_flights: {
+        Args: { _from: string; _to: string }
+        Returns: undefined
+      }
+      flight_minutes: { Args: { _from: string; _to: string }; Returns: number }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       lookup_booking: {
         Args: { _last_name: string; _reference: string }
@@ -323,6 +378,28 @@ export type Database = {
         }
       }
       name_key: { Args: { _name: string }; Returns: string }
+      search_airports: {
+        Args: { _query: string }
+        Returns: {
+          city: string
+          country: string
+          country_code: string
+          iata_code: string
+          keywords: string
+          latitude: number
+          longitude: number
+          name: string
+          search_text: string | null
+          size_rank: number
+          time_zone: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "airports"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       take_sign_in_attempt: {
         Args: { _key: string; _limit: number; _window: string }
         Returns: boolean

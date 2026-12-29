@@ -36,3 +36,5 @@ use the editor.
 - Guests reach existing bookings only through `lookup_booking` and `cancel_booking` (reference plus last name, never another account's). Why: they have no identity for row rules to check.
 - Roles are `profiles.role`, changeable only by admins and read through `is_admin()`. Why: the owner asked for a role column on profiles, so grants and a trigger block self-promotion.
 - Signed-in pages use `ssr: false` with `ProtectedRoute`; admin server functions use the `requireAdmin` middleware. Why: the session lives in the browser.
+- Airports are rows in `airports` (OurAirports data, loaded with `scripts/build-airports.cjs`), searched with `search_airports`; `airports.ts` lists only home bases and featured deals. Why: there are about 9,000, too many for app code or a migration.
+- A route with no daily timetable gets estimated flights from `ensure_route_flights`; daily flights are withdrawn (`active = false`), never deleted. Why: travellers may book any two airports, and a deleted route would be created again.

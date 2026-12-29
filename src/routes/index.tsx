@@ -6,16 +6,15 @@ import { SearchForm } from "@/components/search-form";
 import {
   DESTINATION_PHOTOS,
   HERO_PHOTO,
-  cityName,
   getAirport,
   unsplash,
 } from "@/lib/airports";
 import { addDays, formatPrice, todayInPortugal } from "@/lib/booking-rules";
 import { dealsQuery } from "@/lib/flight-queries";
 
-const TITLE = "TAPSKY Airlines | Flights from Portugal";
+const TITLE = "TAPSKY Airlines | Flights worldwide";
 const DESCRIPTION =
-  "Book flights from Lisbon, Porto and Faro to Paris, London, New York, Dubai, Beijing, Tokyo and Sydney.";
+  "Search any airport in the world and book your flight with TAPSKY, based in Lisbon, Porto and Faro.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -57,12 +56,12 @@ function Index() {
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy/90 via-navy/60 to-navy/10" />
         <div className="mx-auto max-w-6xl px-4 pt-16 pb-36 sm:px-6 sm:pt-24 sm:pb-44">
-          <p className="mb-4 text-sm font-bold text-sky">Lisbon · Porto · Faro</p>
+          <p className="mb-4 text-sm font-bold text-sky">Based in Portugal · Flying worldwide</p>
           <h1 className="max-w-2xl text-4xl leading-[1.08] font-semibold text-balance sm:text-6xl">
             The world is a short walk from the Atlantic.
           </h1>
           <p className="mt-5 max-w-xl text-base text-navy-foreground/85 sm:text-lg">
-            Fly from Portugal to seven great cities, with clear fares and no surprises at checkout.
+            Fly to any airport in the world, with clear fares and no surprises at checkout.
           </p>
         </div>
       </section>
@@ -117,7 +116,7 @@ function Index() {
                       <div className="min-w-0">
                         <h3 className="text-2xl font-semibold">{airport?.city}</h3>
                         <p className="text-xs text-muted-foreground">
-                          {airport?.country} · from {cityName(deal.originCode)}
+                          {airport?.country} · from {getAirport(deal.originCode)?.city}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">

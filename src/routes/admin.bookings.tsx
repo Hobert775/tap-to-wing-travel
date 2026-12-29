@@ -110,18 +110,20 @@ function BookingsPage() {
             <TableBody>
               {rows.map((b) => (
                 <TableRow key={b.id}>
-                  <TableCell className="font-extrabold tracking-wide">{b.reference}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Reference" className="font-extrabold tracking-wide">
+                    {b.reference}
+                  </TableCell>
+                  <TableCell data-label="Passenger">
                     {b.first_name} {b.last_name}
                     {b.passengers > 1 ? (
                       <span className="text-muted-foreground"> +{b.passengers - 1}</span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell data-label="Route" className="whitespace-nowrap">
                     {b.outbound.origin_code} {b.return_date ? "⇄" : "→"}{" "}
                     {b.outbound.destination_code}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell data-label="Date" className="whitespace-nowrap">
                     {formatDate(b.departure_date)}
                     {b.return_date ? (
                       <span className="block text-xs text-muted-foreground">
@@ -129,7 +131,7 @@ function BookingsPage() {
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell data-label="Seats" className="whitespace-nowrap">
                     {b.outbound_seats.join(", ") || "—"}
                     {b.return_seats.length ? (
                       <span className="block text-xs text-muted-foreground">
@@ -137,8 +139,10 @@ function BookingsPage() {
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="font-bold">{formatPrice(b.total_price_eur)}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Price" className="font-bold">
+                    {formatPrice(b.total_price_eur)}
+                  </TableCell>
+                  <TableCell data-label="Status">
                     <StatusBadge status={b.status} />
                   </TableCell>
                 </TableRow>

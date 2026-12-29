@@ -196,3 +196,52 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke='%2367c3ee' stroke-width='1.2'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z'/%3E%3Ccircle cx='14' cy='14' r='4'/%3E%3Cpath d='M0 0a8 8 0 0 0 8 0M28 0a8 8 0 0 1-8 0M0 28a8 8 0 0 1 8 0M28 28a8 8 0 0 0-8 0'/%3E%3C/svg%3E");
   background-size: 28px 28px;
 }
+
+/* On phones each table row becomes a card, so nothing needs sideways scrolling. */
+@utility table-cards {
+  @media (width < 48rem) {
+    & table,
+    & tbody,
+    & tr,
+    & td {
+      display: block;
+      width: 100%;
+    }
+    & tbody tr {
+      border-bottom: 1px solid var(--color-border);
+      padding-block: 0.5rem;
+    }
+    /* Only the sortable headings stay, as buttons above the cards. */
+    & thead tr {
+      display: flex;
+      gap: 0.5rem;
+    }
+    & th:not(:has(button)) {
+      display: none;
+    }
+    & thead:not(:has(button)) {
+      display: none;
+    }
+    & th {
+      display: flex;
+      align-items: center;
+    }
+    & td[data-label] {
+      position: relative;
+      min-height: 2rem;
+      padding: 0.375rem 0.75rem 0.375rem 8rem;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & td[data-label]::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.25rem;
+      color: var(--color-muted-foreground);
+    }
+  }
+}

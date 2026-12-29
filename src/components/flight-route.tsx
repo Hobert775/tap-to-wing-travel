@@ -1,6 +1,5 @@
 import { Plane } from "lucide-react";
 
-import { cityName } from "@/lib/airports";
 import { formatDuration, stopsLabel, type Flight } from "@/lib/booking-rules";
 
 /** Departure → arrival line, shared by result cards and itineraries. */
@@ -10,7 +9,7 @@ export function FlightRoute({ flight }: { flight: Flight }) {
       <div>
         <p className="text-2xl font-extrabold tabular-nums">{flight.departureTime}</p>
         <p className="text-xs font-bold text-muted-foreground">{flight.originCode}</p>
-        <p className="sr-only">{cityName(flight.originCode)}</p>
+        <p className="sr-only">{flight.originCity}</p>
       </div>
       <div className="min-w-0 text-center">
         <p className="text-xs font-semibold text-muted-foreground">
@@ -32,17 +31,18 @@ export function FlightRoute({ flight }: { flight: Flight }) {
       <div className="text-right">
         <p className="text-2xl font-extrabold tabular-nums">
           {flight.arrivalTime}
-          {flight.arrivalDayOffset > 0 ? (
+          {flight.arrivalDayOffset !== 0 ? (
             <sup
               className="ml-0.5 text-xs text-ring"
-              title={`Arrives ${flight.arrivalDayOffset} day(s) later`}
+              title={`Arrives ${Math.abs(flight.arrivalDayOffset)} day(s) ${flight.arrivalDayOffset > 0 ? "later" : "earlier"}`}
             >
-              +{flight.arrivalDayOffset}
+              {flight.arrivalDayOffset > 0 ? "+" : "−"}
+              {Math.abs(flight.arrivalDayOffset)}
             </sup>
           ) : null}
         </p>
         <p className="text-xs font-bold text-muted-foreground">{flight.destinationCode}</p>
-        <p className="sr-only">{cityName(flight.destinationCode)}</p>
+        <p className="sr-only">{flight.destinationCity}</p>
       </div>
     </div>
   );

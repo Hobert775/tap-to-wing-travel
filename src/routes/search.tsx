@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { cityName, isServedRoute } from "@/lib/airports";
+import { isRoute } from "@/lib/airports";
 import {
   MAX_PASSENGERS,
   filterAndSort,
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/search")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ from: search.from, to: search.to }),
   loader: async ({ context, deps }) => {
-    if (isServedRoute(deps.from, deps.to)) {
+    if (isRoute(deps.from, deps.to)) {
       await context.queryClient.ensureQueryData(routeFlightsQuery(deps.from, deps.to));
     }
   },
@@ -76,7 +76,7 @@ export const Route = createFileRoute("/search")({
 function SearchPage() {
   const search = Route.useSearch();
   const valid =
-    isServedRoute(search.from, search.to) &&
+    isRoute(search.from, search.to) &&
     isIsoDate(search.depart) &&
     (!search.ret || (isIsoDate(search.ret) && search.ret >= search.depart));
 
@@ -133,6 +133,8 @@ function Results() {
   const origin = choosingReturn ? search.to : search.from;
   const destination = choosingReturn ? search.from : search.to;
 
+  const cityOf = (code: string) => flights.find((f) => f.originCode === code)?.originCity ?? code;
+
   const update = (next: Partial<z.output<typeof searchSchema>>) =>
     navigate({
       search: (prev) => ({ ...prev, ...next }),
@@ -165,9 +167,7 @@ function Results() {
     });
   }
 
-  const panel = (
-    <FlightFiltersPanel filters={filters} priceRange={priceRange} onChange={update} />
-  );
+  const panel = <FlightFiltersPanel filters={filters} priceRange={priceRange} onChange={update} />;
 
   return (
     <>
@@ -176,7 +176,7 @@ function Results() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-semibold">
-                {cityName(origin)} to {cityName(destination)}
+                {cityOf(origin)} to {cityOf(destination)}
               </h1>
               <p className="mt-1 text-sm text-navy-foreground/75">
                 {formatDate(date)} · {pax} {pax === 1 ? "passenger" : "passengers"} ·{" "}

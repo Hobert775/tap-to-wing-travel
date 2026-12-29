@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Tables } from "@/integrations/supabase/types";
 
 import { arrivalFor } from "./admin-rules";
-import { getAirport, isServedRoute } from "./airports";
+import { isRoute } from "./airports";
 import { todayInPortugal } from "./booking-rules";
 import type { FlightInput } from "./schemas";
 import { seatIndex } from "./seats";
@@ -18,11 +18,15 @@ export async function saveFlightRecord(
   input: FlightInput,
 ): Promise<Result> {
   const { id, originCode, destinationCode, date, time, price, totalSeats } = input;
-  const origin = getAirport(originCode);
-  const destination = getAirport(destinationCode);
-  if (!origin || !destination || !isServedRoute(originCode, destinationCode)) {
-    return fail("Choose a route between Portugal and a destination.");
-  }
+  if (!isRoute(originCode, destinationCode)) return fail("Choose two different airports.");
+  const airports = await db
+    .from("airports")
+    .select("iata_code, city, time_zone")
+    .in("iata_code", [originCode, destinationCode]);
+  if (airports.error) return fail(SAVE_FAILED);
+  const origin = airports.data.find((a) => a.iata_code === originCode);
+  const destination = airports.data.find((a) => a.iata_code === destinationCode);
+  if (!origin || !destination) return fail("Choose both airports from the list.");
 
   const existing = id
     ? (await db.from("flights").select("*").eq("id", id).eq("active", true).maybeSingle()).data
@@ -56,7 +60,10 @@ export async function saveFlightRecord(
   }
 
   // Flight time, stops and aircraft come from the quickest flight already on this route.
-  let template = existing && !routeChanged ? existing : null;
+  let template: Pick<
+    Tables<"flights">,
+    "duration_minutes" | "stops" | "stop_cities" | "aircraft"
+  > | null = existing && !routeChanged ? existing : null;
   if (!template) {
     const { data } = await db
       .from("flights")
@@ -66,18 +73,33 @@ export async function saveFlightRecord(
       .order("duration_minutes");
     template = data?.find((f) => f.origin_code === originCode) ?? data?.[0] ?? null;
   }
-  if (!template) return fail("There's no flight on this route to take the flight time from.");
+  // A route with no flights yet is timed from the distance, as a nonstop.
+  if (!template) {
+    const { data: minutes, error } = await db.rpc("flight_minutes", {
+      _from: originCode,
+      _to: destinationCode,
+    });
+    if (error || !minutes) return fail(SAVE_FAILED);
+    template = {
+      duration_minutes: minutes,
+      stops: 0,
+      stop_cities: null,
+      aircraft:
+        minutes < 300 ? "Airbus A321neo" : minutes < 640 ? "Airbus A330-900neo" : "Airbus A350-900",
+    };
+  }
 
   const arrival = arrivalFor(
     date ?? todayInPortugal(),
     time,
     template.duration_minutes,
-    origin.timeZone,
-    destination.timeZone,
+    origin.time_zone,
+    destination.time_zone,
   );
   const values = {
     origin_code: originCode,
     origin_city: origin.city,
+    origin_time_zone: origin.time_zone,
     destination_code: destinationCode,
     destination_city: destination.city,
     departure_date: date,
@@ -117,25 +139,28 @@ export async function saveFlightRecord(
   return { ok: true, message: `Flight ${number} added.` };
 }
 
-/** Flights that appear on a booking are taken off sale instead of erased. */
+/**
+ * Daily flights and flights on a booking are taken off sale instead of erased: bookings keep
+ * their details, and a deleted daily route is not created again by the next search.
+ */
 export async function removeFlight(db: SupabaseClient<Database>, id: string): Promise<Result> {
-  const used = await db
-    .from("bookings")
-    .select("id", { count: "exact", head: true })
-    .or(`outbound_flight_id.eq.${id},return_flight_id.eq.${id}`);
-  if (used.error) return fail("We couldn't delete that flight. Please try again.");
+  const failed = fail("We couldn't delete that flight. Please try again.");
+  const [used, flight] = await Promise.all([
+    db
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .or(`outbound_flight_id.eq.${id},return_flight_id.eq.${id}`),
+    db.from("flights").select("departure_date").eq("id", id).maybeSingle(),
+  ]);
+  if (used.error || flight.error || !flight.data) return failed;
 
-  const { error } = used.count
+  const keep = !!used.count || flight.data.departure_date === null;
+  const { error } = keep
     ? await db.from("flights").update({ active: false }).eq("id", id)
     : await db.from("flights").delete().eq("id", id);
   if (error) {
     console.error(error);
-    return fail("We couldn't delete that flight. Please try again.");
+    return failed;
   }
-  return {
-    ok: true,
-    message: used.count
-      ? "Flight removed from sale. Existing bookings keep it."
-      : "Flight deleted.",
-  };
+  return { ok: true, message: keep ? "Flight removed from sale." : "Flight deleted." };
 }

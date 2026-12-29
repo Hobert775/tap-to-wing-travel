@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { AirportField } from "@/components/airport-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,16 +15,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { saveFlight } from "@/lib/admin.functions";
 import type { AdminFlight } from "@/lib/admin.server";
-import { AIRPORTS, isServedRoute } from "@/lib/airports";
+import { isRoute } from "@/lib/airports";
 import { todayInPortugal } from "@/lib/booking-rules";
 import { flightInputSchema, type FlightInput } from "@/lib/schemas";
 
@@ -86,8 +80,8 @@ function FlightForm({ flight, onSaved }: { flight: AdminFlight | undefined; onSa
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isServedRoute(values.originCode, values.destinationCode)) {
-      setError("Choose a route between Portugal and a destination.");
+    if (!isRoute(values.originCode, values.destinationCode)) {
+      setError("Choose two different airports.");
       return;
     }
     if (!daily && !values.date) {
@@ -118,20 +112,15 @@ function FlightForm({ flight, onSaved }: { flight: AdminFlight | undefined; onSa
           { key: "destinationCode", label: "To" },
         ] as const
       ).map(({ key, label }) => (
-        <div key={key} className="space-y-1.5">
+        <div key={key} className="min-w-0 space-y-1.5">
           <Label htmlFor={key}>{label}</Label>
-          <Select value={values[key]} onValueChange={(v) => set(key, v)}>
-            <SelectTrigger id={key}>
-              <SelectValue placeholder="Airport" />
-            </SelectTrigger>
-            <SelectContent>
-              {AIRPORTS.map((a) => (
-                <SelectItem key={a.code} value={a.code}>
-                  {a.city} ({a.code})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <AirportField
+            id={key}
+            label={label}
+            value={values[key]}
+            placeholder="Airport"
+            onChange={(code) => set(key, code)}
+          />
         </div>
       ))}
       <div className="space-y-1.5">

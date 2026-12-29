@@ -12,6 +12,13 @@ export const getRouteFlights = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     const { supabasePublic } = await import("@/integrations/supabase/client.server");
+    // A route nobody has searched before gets its daily flights now.
+    const made = await Promise.all([
+      supabasePublic.rpc("ensure_route_flights", { _from: data.from, _to: data.to }),
+      supabasePublic.rpc("ensure_route_flights", { _from: data.to, _to: data.from }),
+    ]);
+    for (const result of made) if (result.error) console.error(result.error);
+
     const { data: rows, error } = await supabasePublic
       .from("flights")
       .select("*")
@@ -56,6 +63,10 @@ export const getDeals = createServerFn({ method: "GET" }).handler(async (): Prom
     .in(
       "origin_code",
       AIRPORTS.filter((a) => a.home).map((a) => a.code),
+    )
+    .in(
+      "destination_code",
+      AIRPORTS.filter((a) => !a.home).map((a) => a.code),
     )
     .order("price_eur")
     .order("id");

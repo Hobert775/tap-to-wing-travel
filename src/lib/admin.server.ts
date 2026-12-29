@@ -24,7 +24,7 @@ export async function loadDashboard(db: SupabaseClient<Database>) {
   return {
     flights: flightRows
       .filter((row) => row.active)
-      .map((row) => ({ ...toFlight(row), createdAt: row.created_at })),
+      .map((row) => ({ ...toFlight(row), createdAt: row.created_at, auto: row.auto })),
     bookings: bookingRows.map((row) => {
       const outbound = byId.get(row.outbound_flight_id);
       return {

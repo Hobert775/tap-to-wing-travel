@@ -29,12 +29,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { deleteFlight } from "@/lib/admin.functions";
-import { cityName } from "@/lib/airports";
 import { formatDate, formatPrice } from "@/lib/booking-rules";
 
 export const Route = createFileRoute("/admin/flights")({
   component: FlightsPage,
 });
+
+/** Searched routes add flights, so the table draws only this many at once. */
+const SHOWN = 200;
 
 function FlightsPage() {
   const [query, setQuery] = useState("");
@@ -67,7 +69,7 @@ function FlightsPage() {
       {(data) => {
         const needle = query.trim().toLowerCase();
         const rows = data.flights.filter((f) =>
-          `${f.flightNumber} ${f.originCode} ${cityName(f.originCode)} ${f.destinationCode} ${cityName(f.destinationCode)}`
+          `${f.flightNumber} ${f.originCode} ${f.originCity} ${f.destinationCode} ${f.destinationCity}`
             .toLowerCase()
             .includes(needle),
         );
@@ -83,6 +85,7 @@ function FlightsPage() {
               />
               <p className="text-sm text-muted-foreground" role="status">
                 {rows.length} of {data.flights.length}
+                {rows.length > SHOWN ? ` · showing the first ${SHOWN}, search to narrow` : ""}
               </p>
             </div>
             <TableCard>
@@ -99,19 +102,35 @@ function FlightsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rows.map((f) => (
+                  {rows.slice(0, SHOWN).map((f) => (
                     <TableRow key={f.id}>
-                      <TableCell className="py-1.5 font-extrabold">{f.flightNumber}</TableCell>
-                      <TableCell className="py-1.5 whitespace-nowrap">
-                        {cityName(f.originCode)} → {cityName(f.destinationCode)}
+                      <TableCell data-label="Flight" className="py-1.5 font-extrabold">
+                        {f.flightNumber}
                       </TableCell>
-                      <TableCell className="py-1.5 whitespace-nowrap">
+                      <TableCell data-label="Route" className="py-1.5 whitespace-nowrap">
+                        {f.originCity} → {f.destinationCity}
+                        {f.auto ? (
+                          <span className="ml-2 rounded-full bg-sky-soft px-2 py-0.5 text-xs font-bold">
+                            Auto
+                          </span>
+                        ) : null}
+                      </TableCell>
+                      <TableCell data-label="Date" className="py-1.5 whitespace-nowrap">
                         {f.departureDate ? formatDate(f.departureDate) : "Daily"}
                       </TableCell>
-                      <TableCell className="py-1.5 tabular-nums">{f.departureTime}</TableCell>
-                      <TableCell className="py-1.5 font-bold">{formatPrice(f.price)}</TableCell>
-                      <TableCell className="py-1.5">{f.totalSeats}</TableCell>
-                      <TableCell className="py-1.5 text-right whitespace-nowrap">
+                      <TableCell data-label="Time" className="py-1.5 tabular-nums">
+                        {f.departureTime}
+                      </TableCell>
+                      <TableCell data-label="Price" className="py-1.5 font-bold">
+                        {formatPrice(f.price)}
+                      </TableCell>
+                      <TableCell data-label="Seats" className="py-1.5">
+                        {f.totalSeats}
+                      </TableCell>
+                      <TableCell
+                        data-label="Actions"
+                        className="py-1.5 text-right whitespace-nowrap"
+                      >
                         <FlightDialog
                           flight={f}
                           trigger={

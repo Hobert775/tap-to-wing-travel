@@ -46,6 +46,14 @@ function AdminLayout({ email }: { email: string }) {
           <p className="font-extrabold tracking-[0.14em]">
             TAPSKY <span className="text-sky">Admin</span>
           </p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold hover:text-sky md:hidden"
+          >
+            <LogOut className="size-4" />
+            Sign out
+          </button>
         </div>
         <nav aria-label="Admin" className="grid grid-cols-2 gap-1 px-3 pb-3 md:flex md:flex-col">
           {SECTIONS.map((section) => (
@@ -61,7 +69,7 @@ function AdminLayout({ email }: { email: string }) {
             </Link>
           ))}
         </nav>
-        <div className="border-t border-navy-foreground/10 px-5 py-4 md:mt-auto">
+        <div className="hidden border-t border-navy-foreground/10 px-5 py-4 md:mt-auto md:block">
           <p className="truncate text-xs text-navy-foreground/60">{email}</p>
           <button
             type="button"

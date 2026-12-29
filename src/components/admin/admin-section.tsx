@@ -40,7 +40,7 @@ export function AdminSection({
 
 export function TableCard({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
+    <div className="table-cards overflow-x-auto rounded-2xl border border-border bg-card shadow-soft">
       {children}
     </div>
   );
