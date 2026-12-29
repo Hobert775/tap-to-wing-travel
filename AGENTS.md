@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Bookings, seats and admin tables have row security with no policies and are reached only through server functions using the service role. Why: travellers have no accounts, so a policy cannot tell who owns a row.
+- Staff sign-in is the app's own (`admins` table plus encrypted session cookie), and every admin server function calls `requireAdmin` first. Why: the owner asked for an admins table instead of provider accounts.
+- Fares, seat fees and seat availability are decided on the server, and the `booked_seats` primary key blocks double booking. Why: browser values cannot be trusted and two travellers can confirm at once.

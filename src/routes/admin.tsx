@@ -54,7 +54,7 @@ function AdminLayout() {
             TAPSKY <span className="text-sky">Admin</span>
           </p>
         </div>
-        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">
+        <nav aria-label="Admin" className="grid grid-cols-2 gap-1 px-3 pb-3 md:flex md:flex-col">
           {SECTIONS.map((section) => (
             <Link
               key={section.to}
