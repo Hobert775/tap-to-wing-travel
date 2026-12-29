@@ -1,15 +1,17 @@
 import { Plane } from "lucide-react";
 
 import { formatDuration, stopsLabel, type Flight } from "@/lib/booking-rules";
+import { useI18n } from "@/lib/i18n";
 
 /** Departure → arrival line, shared by result cards and itineraries. */
 export function FlightRoute({ flight }: { flight: Flight }) {
+  const { lang, t, city } = useI18n();
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
       <div>
         <p className="text-2xl font-extrabold tabular-nums">{flight.departureTime}</p>
         <p className="text-xs font-bold text-muted-foreground">{flight.originCode}</p>
-        <p className="sr-only">{flight.originCity}</p>
+        <p className="sr-only">{city(flight.originCity)}</p>
       </div>
       <div className="min-w-0 text-center">
         <p className="text-xs font-semibold text-muted-foreground">
@@ -26,7 +28,7 @@ export function FlightRoute({ flight }: { flight: Flight }) {
           ))}
           <Plane className="size-4 rotate-45 fill-current" />
         </div>
-        <p className="text-xs font-bold text-balance">{stopsLabel(flight)}</p>
+        <p className="text-xs font-bold text-balance">{stopsLabel(flight, lang)}</p>
       </div>
       <div className="text-right">
         <p className="text-2xl font-extrabold tabular-nums">
@@ -34,7 +36,12 @@ export function FlightRoute({ flight }: { flight: Flight }) {
           {flight.arrivalDayOffset !== 0 ? (
             <sup
               className="ml-0.5 text-xs text-ring"
-              title={`Arrives ${Math.abs(flight.arrivalDayOffset)} day(s) ${flight.arrivalDayOffset > 0 ? "later" : "earlier"}`}
+              title={t(
+                flight.arrivalDayOffset > 0
+                  ? "Arrives {n} day(s) later"
+                  : "Arrives {n} day(s) earlier",
+                { n: Math.abs(flight.arrivalDayOffset) },
+              )}
             >
               {flight.arrivalDayOffset > 0 ? "+" : "−"}
               {Math.abs(flight.arrivalDayOffset)}
@@ -42,7 +49,7 @@ export function FlightRoute({ flight }: { flight: Flight }) {
           ) : null}
         </p>
         <p className="text-xs font-bold text-muted-foreground">{flight.destinationCode}</p>
-        <p className="sr-only">{flight.destinationCity}</p>
+        <p className="sr-only">{city(flight.destinationCity)}</p>
       </div>
     </div>
   );

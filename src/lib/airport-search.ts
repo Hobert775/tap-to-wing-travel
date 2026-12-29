@@ -8,6 +8,8 @@ export interface AirportOption {
   name: string;
   city: string;
   country: string;
+  cityPt: string | null;
+  countryPt: string | null;
 }
 
 const toOption = (row: Tables<"airports">): AirportOption => ({
@@ -15,6 +17,8 @@ const toOption = (row: Tables<"airports">): AirportOption => ({
   name: row.name,
   city: row.city,
   country: row.country,
+  cityPt: row.city_pt,
+  countryPt: row.country_pt,
 });
 
 /** Fewer letters than this match too much to be useful. */

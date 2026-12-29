@@ -3,6 +3,7 @@ import { LayoutDashboard, LogOut, Plane, RotateCcw, Ticket } from "lucide-react"
 
 import { ProtectedRoute } from "@/components/protected-route";
 import { useSignOut } from "@/hooks/use-sign-out";
+import { EnglishOnly } from "@/lib/i18n";
 
 export const Route = createFileRoute("/admin")({
   // The session lives in the browser, so the server never renders anything under /admin.
@@ -31,7 +32,11 @@ const SECTIONS = [
 function AdminPage() {
   return (
     <ProtectedRoute adminOnly from="/admin">
-      {(account) => <AdminLayout email={account.email} />}
+      {(account) => (
+        <EnglishOnly>
+          <AdminLayout email={account.email} />
+        </EnglishOnly>
+      )}
     </ProtectedRoute>
   );
 }

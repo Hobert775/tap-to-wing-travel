@@ -6,7 +6,9 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { accountQuery } from "@/lib/account";
+import { useI18n } from "@/lib/i18n";
 
+import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 
 export const NAV_LINKS = [
@@ -22,6 +24,7 @@ export function SiteHeader() {
   // Unknown until the browser has read the session, so nothing shows before that.
   const { data: account } = useQuery(accountQuery);
   const signOut = useSignOut();
+  const { t } = useI18n();
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-navy-foreground">
@@ -36,7 +39,7 @@ export function SiteHeader() {
               className="rounded-full px-4 py-2 text-sm font-semibold text-navy-foreground/75 transition-colors hover:bg-navy-foreground/10 hover:text-navy-foreground"
               activeProps={{ className: "bg-navy-foreground/10 !text-sky" }}
             >
-              {link.label}
+              {t(link.label)}
             </Link>
           ))}
           {account ? (
@@ -46,14 +49,14 @@ export function SiteHeader() {
                 className="rounded-full px-4 py-2 text-sm font-semibold text-navy-foreground/75 transition-colors hover:bg-navy-foreground/10 hover:text-navy-foreground"
                 activeProps={{ className: "bg-navy-foreground/10 !text-sky" }}
               >
-                My bookings
+                {t("My bookings")}
               </Link>
               <button
                 type="button"
                 onClick={() => void signOut()}
                 className="cursor-pointer rounded-full border border-navy-foreground/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-navy-foreground/10"
               >
-                Sign out
+                {t("Sign out")}
               </button>
             </>
           ) : account === null ? (
@@ -61,62 +64,66 @@ export function SiteHeader() {
               to="/auth"
               className="ml-2 rounded-full bg-sky px-4 py-2 text-sm font-bold text-sky-foreground transition-colors hover:bg-sky/85"
             >
-              Sign in
+              {t("Sign in")}
             </Link>
           ) : null}
+          <LanguageSwitch className="ml-2" />
         </nav>
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger
-            className="rounded-full p-2 transition-colors hover:bg-navy-foreground/10 lg:hidden"
-            aria-label="Open menu"
-          >
-            <Menu className="size-6" />
-          </SheetTrigger>
-          <SheetContent className="bg-navy text-navy-foreground" aria-describedby={undefined}>
-            <SheetTitle className="text-navy-foreground">Menu</SheetTitle>
-            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              {account ? (
-                <>
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitch />
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              className="rounded-full p-2 transition-colors hover:bg-navy-foreground/10"
+              aria-label={t("Open menu")}
+            >
+              <Menu className="size-6" />
+            </SheetTrigger>
+            <SheetContent className="bg-navy text-navy-foreground" aria-describedby={undefined}>
+              <SheetTitle className="text-navy-foreground">{t("Menu")}</SheetTitle>
+              <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1">
+                {NAV_LINKS.map((link) => (
                   <Link
-                    to="/account"
+                    key={link.to}
+                    to={link.to}
                     onClick={() => setOpen(false)}
                     className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
                   >
-                    My bookings
+                    {t(link.label)}
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      void signOut();
-                    }}
-                    className="cursor-pointer rounded-xl px-4 py-3 text-left text-base font-semibold hover:bg-navy-foreground/10"
+                ))}
+                {account ? (
+                  <>
+                    <Link
+                      to="/account"
+                      onClick={() => setOpen(false)}
+                      className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
+                    >
+                      {t("My bookings")}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        void signOut();
+                      }}
+                      className="cursor-pointer rounded-xl px-4 py-3 text-left text-base font-semibold hover:bg-navy-foreground/10"
+                    >
+                      {t("Sign out")}
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
                   >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/auth"
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl px-4 py-3 text-base font-semibold hover:bg-navy-foreground/10"
-                >
-                  Sign in
-                </Link>
-              )}
-            </nav>
-          </SheetContent>
-        </Sheet>
+                    {t("Sign in")}
+                  </Link>
+                )}
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );

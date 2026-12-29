@@ -3,6 +3,8 @@
  * In a folder holding airports.csv and countries.csv from https://ourairports.com/data/
  * (public domain), with `tz-lookup` installed, run this file, then load the result into an empty table:
  *   psql -c "\\copy public.airports (iata_code,name,city,country,country_code,latitude,longitude,time_zone,size_rank,keywords) FROM 'airports-load.csv' WITH (FORMAT csv, FORCE_NOT_NULL (keywords))"
+ * Then run the two UPDATE statements in drizzle/migrations/0009_portuguese_place_names.sql,
+ * which fill the Portuguese names.
  */
 const fs = require("fs");
 const tzlookup = require("tz-lookup");

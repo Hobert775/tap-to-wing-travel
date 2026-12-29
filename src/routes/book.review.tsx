@@ -9,6 +9,7 @@ import { TripSummary } from "@/components/trip-summary";
 import { Button } from "@/components/ui/button";
 import { accountQuery } from "@/lib/account";
 import { createBooking } from "@/lib/bookings";
+import { getT, useI18n } from "@/lib/i18n";
 import type { Passenger } from "@/lib/schemas";
 import {
   confirmedBooking,
@@ -20,17 +21,22 @@ import {
 
 export const Route = createFileRoute("/book/review")({
   validateSearch: tripSearchSchema,
-  head: () => ({
-    meta: [
-      { title: "Review your booking | TAPSKY Airlines" },
-      { name: "description", content: "Check your flights and details, then confirm." },
-      { property: "og:title", content: "Review your booking | TAPSKY Airlines" },
-      { property: "og:description", content: "Check your flights and details, then confirm." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Review your booking")} | TAPSKY Airlines`;
+    const description = t("Check your flights and details, then confirm.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: ReviewPage,
 });
 
@@ -56,6 +62,7 @@ function Review({ trip }: { trip: Trip }) {
   }, [search]);
 
   const { data: account } = useQuery(accountQuery);
+  const { t, tx } = useI18n();
   const here = useLocation({ select: (location) => location.href });
   const mutation = useMutation({
     mutationFn: (details: Passenger) =>
@@ -71,7 +78,7 @@ function Review({ trip }: { trip: Trip }) {
       }),
     onSuccess: (result, details) => {
       if (!result.ok) {
-        toast.error(result.error);
+        toast.error(tx(result.error));
         return;
       }
       confirmedBooking.write({ reference: result.reference, lastName: details.lastName });
@@ -79,17 +86,17 @@ function Review({ trip }: { trip: Trip }) {
       seatDraft.write(search, null);
       navigate({ to: "/book/confirmation", replace: true });
     },
-    onError: () => toast.error("We couldn't confirm your booking. Please try again."),
+    onError: () => toast.error(t("We couldn't confirm your booking. Please try again.")),
   });
 
   if (passenger === undefined) return null;
   if (passenger === null) {
     return (
       <div className="rounded-3xl border border-border p-8 text-center shadow-soft">
-        <p className="font-semibold">We need the passenger's details first.</p>
+        <p className="font-semibold">{t("We need the passenger's details first.")}</p>
         <Button asChild className="mt-5 rounded-full">
           <Link to="/book/passengers" search={search}>
-            Add passenger details
+            {t("Add passenger details")}
           </Link>
         </Button>
       </div>
@@ -101,10 +108,10 @@ function Review({ trip }: { trip: Trip }) {
   if (!seatsChosen && !mutation.data?.ok) {
     return (
       <div className="rounded-3xl border border-border p-8 text-center shadow-soft">
-        <p className="font-semibold">Choose your seats before reviewing the booking.</p>
+        <p className="font-semibold">{t("Choose your seats before reviewing the booking.")}</p>
         <Button asChild className="mt-5 rounded-full">
           <Link to="/book/seats" search={search}>
-            Choose seats
+            {t("Choose seats")}
           </Link>
         </Button>
       </div>
@@ -116,13 +123,13 @@ function Review({ trip }: { trip: Trip }) {
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
-        <h1 className="text-2xl font-semibold sm:text-3xl">Review your booking</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("Review your booking")}</h1>
         <dl className="mt-6 grid gap-5 sm:grid-cols-2">
           {[
-            ["Lead passenger", `${passenger.firstName} ${passenger.lastName}`],
-            ["Passengers", String(search.pax)],
-            ["Email", passenger.email],
-            ["Phone", passenger.phone],
+            [t("Lead passenger"), `${passenger.firstName} ${passenger.lastName}`],
+            [t("Passengers"), String(search.pax)],
+            [t("Email"), passenger.email],
+            [t("Phone"), passenger.phone],
           ].map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs font-bold text-muted-foreground">{label}</dt>
@@ -132,32 +139,34 @@ function Review({ trip }: { trip: Trip }) {
         </dl>
         <Button asChild variant="link" className="mt-4 px-0">
           <Link to="/book/passengers" search={search}>
-            Edit details
+            {t("Edit details")}
           </Link>
         </Button>
         <Button asChild variant="link" className="mt-4 ml-5 px-0">
           <Link to="/book/seats" search={search}>
-            Change seats
+            {t("Change seats")}
           </Link>
         </Button>
         <p className="mt-4 rounded-2xl bg-sky-soft p-4 text-sm">
-          No payment is taken now. Confirming saves your booking and gives you a reference code.
+          {t(
+            "No payment is taken now. Confirming saves your booking and gives you a reference code.",
+          )}
         </p>
         {account ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            This booking will appear under My bookings.
+            {t("This booking will appear under My bookings.")}
           </p>
         ) : account === null ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Booking as a guest.{" "}
+            {t("Booking as a guest.")}{" "}
             <Link
               to="/auth"
               search={{ redirect: here }}
               className="font-semibold text-foreground underline"
             >
-              Sign in
+              {t("Sign in")}
             </Link>{" "}
-            first to keep it under My bookings.
+            {t("first to keep it under My bookings.")}
           </p>
         ) : null}
         <Button
@@ -165,7 +174,7 @@ function Review({ trip }: { trip: Trip }) {
           disabled={busy}
           onClick={() => mutation.mutate(passenger)}
         >
-          {busy ? "Confirming…" : "Confirm Booking"}
+          {busy ? t("Confirming…") : t("Confirm Booking")}
         </Button>
       </div>
       <TripSummary

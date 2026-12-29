@@ -9,7 +9,7 @@ import {
   seatClass,
   type SeatClass,
 } from "@/lib/seats";
-import { formatPrice } from "@/lib/booking-rules";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const CLASS_COLOURS: Record<SeatClass, string> = {
@@ -23,22 +23,23 @@ const SEAT = "flex size-8 items-center justify-center rounded-lg min-[380px]:siz
 const ROW = "grid grid-cols-[repeat(3,auto)_1.5rem_repeat(3,auto)] justify-center gap-1 sm:gap-2";
 
 export function SeatLegend() {
+  const { t, price } = useI18n();
   const items = [
-    { label: "Economy · Free", className: "bg-sky" },
+    { label: t("Economy · Free"), className: "bg-sky" },
     {
-      label: `Extra legroom · +${formatPrice(SEAT_CLASSES.legroom.fee)}`,
+      label: t("Extra legroom · +{price}", { price: price(SEAT_CLASSES.legroom.fee) }),
       className: "bg-seat-legroom",
     },
     {
-      label: `Business · +${formatPrice(SEAT_CLASSES.business.fee)}`,
+      label: t("Business · +{price}", { price: price(SEAT_CLASSES.business.fee) }),
       className: "bg-seat-business",
     },
-    { label: "Occupied", className: "bg-seat-occupied" },
-    { label: "Your seat", className: "bg-navy text-navy-foreground", check: true },
+    { label: t("Occupied"), className: "bg-seat-occupied" },
+    { label: t("Your seat"), className: "bg-navy text-navy-foreground", check: true },
   ];
 
   return (
-    <ul aria-label="Seat colours" className="grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-1">
+    <ul aria-label={t("Seat colours")} className="grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-1">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-2 text-xs font-semibold">
           <span
@@ -65,6 +66,7 @@ export function SeatMap({
   selected: string[];
   onToggle: (seat: string) => void;
 }) {
+  const { t, tx, price } = useI18n();
   return (
     <div className="mx-auto w-fit max-w-full rounded-t-[7rem] rounded-b-3xl border-2 border-border bg-card px-2 pt-20 pb-6 sm:px-8">
       <div className={cn(ROW, "mb-2")} aria-hidden="true">
@@ -80,11 +82,11 @@ export function SeatMap({
         const exit = EXIT_ROWS.includes(row);
         const section =
           row === 1
-            ? "Business"
+            ? t("Business")
             : row === BUSINESS_LAST_ROW + 1
-              ? "Economy"
+              ? t("Economy")
               : exit
-                ? "Exit row · extra legroom"
+                ? t("Exit row · extra legroom")
                 : null;
 
         return (
@@ -105,7 +107,11 @@ export function SeatMap({
                 const taken = occupied.has(seat);
                 const chosen = selected.includes(seat);
                 const type = SEAT_CLASSES[seatClass(seat)];
-                const price = type.fee ? `plus ${formatPrice(type.fee)}` : "free";
+                const state = taken
+                  ? t("occupied")
+                  : type.fee
+                    ? t("plus {price}", { price: price(type.fee) })
+                    : t("free");
 
                 return (
                   <span key={column} className="contents">
@@ -118,7 +124,7 @@ export function SeatMap({
                       type="button"
                       disabled={taken}
                       aria-pressed={chosen}
-                      aria-label={`Seat ${seat}, ${type.label}, ${taken ? "occupied" : price}`}
+                      aria-label={`${t("Seat {seat}", { seat })}, ${tx(type.label)}, ${state}`}
                       onClick={() => onToggle(seat)}
                       className={cn(
                         SEAT,

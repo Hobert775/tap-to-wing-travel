@@ -10,6 +10,7 @@ import {
   type FieldValues,
 } from "react-hook-form";
 
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -140,7 +141,8 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? "") : children;
+  const { tx } = useI18n();
+  const body = error ? tx(String(error?.message ?? "")) : children;
 
   if (!body) {
     return null;

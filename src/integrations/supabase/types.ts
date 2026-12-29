@@ -45,41 +45,50 @@ export type Database = {
       airports: {
         Row: {
           city: string
+          city_pt: string | null
           country: string
           country_code: string
+          country_pt: string | null
           iata_code: string
           keywords: string
           latitude: number
           longitude: number
           name: string
           search_text: string | null
+          search_text_multi: string | null
           size_rank: number
           time_zone: string
         }
         ComputedFields: never
         Insert: {
           city: string
+          city_pt?: string | null
           country: string
           country_code: string
+          country_pt?: string | null
           iata_code: string
           keywords?: string
           latitude: number
           longitude: number
           name: string
           search_text?: never
+          search_text_multi?: never
           size_rank: number
           time_zone: string
         }
         Update: {
           city?: string
+          city_pt?: string | null
           country?: string
           country_code?: string
+          country_pt?: string | null
           iata_code?: string
           keywords?: string
           latitude?: number
           longitude?: number
           name?: string
           search_text?: never
+          search_text_multi?: never
           size_rank?: number
           time_zone?: string
         }
@@ -382,14 +391,17 @@ export type Database = {
         Args: { _query: string }
         Returns: {
           city: string
+          city_pt: string | null
           country: string
           country_code: string
+          country_pt: string | null
           iata_code: string
           keywords: string
           latitude: number
           longitude: number
           name: string
           search_text: string | null
+          search_text_multi: string | null
           size_rank: number
           time_zone: string
         }[]

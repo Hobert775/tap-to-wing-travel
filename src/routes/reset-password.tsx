@@ -15,20 +15,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { accountQuery } from "@/lib/account";
+import { getT, useI18n } from "@/lib/i18n";
 import { newPasswordSchema } from "@/lib/schemas";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Choose a new password | TAPSKY Airlines" },
-      { name: "description", content: "Set a new password for your TAPSKY account." },
-      { property: "og:title", content: "Choose a new password | TAPSKY Airlines" },
-      { property: "og:description", content: "Set a new password for your TAPSKY account." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Choose a new password")} | TAPSKY Airlines`;
+    const description = t("Set a new password for your TAPSKY account.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: ResetPasswordPage,
 });
 
@@ -37,6 +43,7 @@ function ResetPasswordPage() {
   const { data: account, isPending } = useQuery(accountQuery);
   // The server can't know who this is, so the first browser render must match it.
   const hydrated = useHydrated();
+  const { t } = useI18n();
   const form = useForm<{ password: string }>({
     resolver: zodResolver(newPasswordSchema),
     defaultValues: { password: "" },
@@ -52,26 +59,26 @@ function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <div className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8">
-        <h1 className="text-2xl font-semibold">Choose a new password</h1>
+        <h1 className="text-2xl font-semibold">{t("Choose a new password")}</h1>
         {!hydrated || isPending ? (
-          <p className="mt-4 text-muted-foreground">Checking your link…</p>
+          <p className="mt-4 text-muted-foreground">{t("Checking your link…")}</p>
         ) : mutation.isSuccess ? (
           <>
             <p role="status" className="mt-4 font-semibold">
-              Your password has been changed.
+              {t("Your password has been changed.")}
             </p>
             <Button asChild className="mt-5 rounded-full">
-              <Link to="/account">Go to My bookings</Link>
+              <Link to="/account">{t("Go to My bookings")}</Link>
             </Button>
           </>
         ) : !account ? (
           <>
             <p className="mt-4 text-muted-foreground">
-              This link has expired or was already used.
+              {t("This link has expired or was already used.")}
             </p>
             <Button asChild className="mt-5 rounded-full">
               <Link to="/auth" search={{ mode: "forgot" }}>
-                Request a new link
+                {t("Request a new link")}
               </Link>
             </Button>
           </>
@@ -87,7 +94,7 @@ function ResetPasswordPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>New password</FormLabel>
+                    <FormLabel>{t("New password")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -103,14 +110,18 @@ function ResetPasswordPage() {
               {mutation.isError ? (
                 <p role="alert" className="text-sm font-semibold text-destructive">
                   {code === "weak_password"
-                    ? "That password is too easy to guess. Choose another."
+                    ? t("That password is too easy to guess. Choose another.")
                     : code === "same_password"
-                      ? "Choose a password you haven't used here."
-                      : "We couldn't change your password. Request a new link and try again."}
+                      ? t("Choose a password you haven't used here.")
+                      : t("We couldn't change your password. Request a new link and try again.")}
                 </p>
               ) : null}
-              <Button type="submit" className="h-11 w-full rounded-xl" disabled={mutation.isPending}>
-                {mutation.isPending ? "Saving…" : "Save password"}
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-xl"
+                disabled={mutation.isPending}
+              >
+                {mutation.isPending ? t("Saving…") : t("Save password")}
               </Button>
             </form>
           </Form>

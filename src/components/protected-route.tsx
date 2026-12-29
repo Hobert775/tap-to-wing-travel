@@ -5,23 +5,29 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { accountQuery, type Account } from "@/lib/account";
+import { useI18n } from "@/lib/i18n";
 
-const Checking = () => (
-  <p role="status" className="p-16 text-center text-muted-foreground">
-    Checking access…
-  </p>
-);
+function Checking() {
+  const { t } = useI18n();
+  return (
+    <p role="status" className="p-16 text-center text-muted-foreground">
+      {t("Checking access…")}
+    </p>
+  );
+}
 
 function Redirect({ adminOnly, from }: { adminOnly: boolean; from: string }) {
   const navigate = useNavigate();
+  const { t } = useI18n();
+  const denied = t("Access denied");
   useEffect(() => {
     if (adminOnly) {
-      toast.error("Access denied", { id: "access-denied" });
+      toast.error(denied, { id: "access-denied" });
       void navigate({ to: "/", replace: true });
     } else {
       void navigate({ to: "/auth", search: { redirect: from }, replace: true });
     }
-  }, [adminOnly, from, navigate]);
+  }, [adminOnly, from, navigate, denied]);
   return <Checking />;
 }
 
@@ -43,14 +49,15 @@ export function ProtectedRoute({
     ...accountQuery,
     refetchOnMount: "always",
   });
+  const { t } = useI18n();
   const allowed = !!data && (!adminOnly || data.isAdmin);
 
   if (isError && !data) {
     return (
       <div className="p-16 text-center">
-        <p className="font-semibold">We couldn't check your access.</p>
+        <p className="font-semibold">{t("We couldn't check your access.")}</p>
         <Button className="mt-4" onClick={() => refetch()}>
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     );

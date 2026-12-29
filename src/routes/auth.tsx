@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { accountQuery, safePath } from "@/lib/account";
+import { getT, useI18n, type TKey } from "@/lib/i18n";
 import { forgotPasswordSchema, signInSchema, signUpSchema } from "@/lib/schemas";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -31,21 +32,26 @@ export const Route = createFileRoute("/auth")({
       ...(mode === "signup" || mode === "forgot" ? { mode } : {}),
     };
   },
-  head: () => ({
-    meta: [
-      { title: "Sign in | TAPSKY Airlines" },
-      { name: "description", content: "Sign in to see your TAPSKY bookings." },
-      { property: "og:title", content: "Sign in | TAPSKY Airlines" },
-      { property: "og:description", content: "Sign in to see your TAPSKY bookings." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Sign in")} | TAPSKY Airlines`;
+    const description = t("Sign in to see your TAPSKY bookings.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: AuthPage,
 });
 
-const COPY: Record<Mode, { title: string; intro: string; submit: string }> = {
+const COPY: Record<Mode, { title: TKey; intro: TKey; submit: TKey }> = {
   signin: { title: "Sign in", intro: "See and manage your bookings.", submit: "Sign in" },
   signup: {
     title: "Create your account",
@@ -82,7 +88,8 @@ function AuthPage() {
 function errorMessage(error: unknown): string {
   const code = (error as { code?: string }).code;
   if (code === "invalid_credentials") return "That email and password don't match.";
-  if (code === "email_not_confirmed") return "Confirm your email first, using the link we sent you.";
+  if (code === "email_not_confirmed")
+    return "Confirm your email first, using the link we sent you.";
   if (code === "weak_password") return "That password is too easy to guess. Choose another.";
   if ((error as { status?: number }).status === 429) {
     return "Too many attempts. Please wait a few minutes and try again.";
@@ -126,16 +133,17 @@ function AuthForm({ mode, redirect }: { mode: Mode; redirect: string | undefined
     },
   });
 
+  const { t, tx } = useI18n();
   const copy = COPY[mode];
   const keep = redirect ? { redirect } : {};
   const fields = [
-    { name: "email", label: "Email", type: "email", autoComplete: "username" },
+    { name: "email", label: t("Email"), type: "email", autoComplete: "username" },
     ...(mode === "forgot"
       ? []
       : [
           {
             name: "password",
-            label: "Password",
+            label: t("Password"),
             type: "password",
             autoComplete: mode === "signup" ? "new-password" : "current-password",
           },
@@ -144,12 +152,12 @@ function AuthForm({ mode, redirect }: { mode: Mode; redirect: string | undefined
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{copy.title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{copy.intro}</p>
+      <h1 className="text-2xl font-semibold">{t(copy.title)}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t(copy.intro)}</p>
 
       {mutation.data ? (
         <p role="status" className="mt-6 rounded-2xl bg-sky-soft p-4 text-sm font-semibold">
-          {mutation.data}
+          {tx(mutation.data)}
         </p>
       ) : (
         <Form {...form}>
@@ -181,11 +189,11 @@ function AuthForm({ mode, redirect }: { mode: Mode; redirect: string | undefined
             ))}
             {mutation.isError ? (
               <p role="alert" className="text-sm font-semibold text-destructive">
-                {errorMessage(mutation.error)}
+                {tx(errorMessage(mutation.error))}
               </p>
             ) : null}
             <Button type="submit" className="h-11 w-full rounded-xl" disabled={mutation.isPending}>
-              {mutation.isPending ? "Please wait…" : copy.submit}
+              {mutation.isPending ? t("Please wait…") : t(copy.submit)}
             </Button>
           </form>
         </Form>
@@ -195,15 +203,15 @@ function AuthForm({ mode, redirect }: { mode: Mode; redirect: string | undefined
         {mode === "signin" ? (
           <>
             <Link to="/auth" search={{ ...keep, mode: "signup" }} className="hover:underline">
-              Create an account
+              {t("Create an account")}
             </Link>
             <Link to="/auth" search={{ ...keep, mode: "forgot" }} className="hover:underline">
-              Forgot password?
+              {t("Forgot password?")}
             </Link>
           </>
         ) : (
           <Link to="/auth" search={keep} className="hover:underline">
-            Back to sign in
+            {t("Back to sign in")}
           </Link>
         )}
       </div>

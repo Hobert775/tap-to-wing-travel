@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/booking-rules";
+import { useI18n } from "@/lib/i18n";
 import { seatsFee } from "@/lib/seats";
 import type { SeatChoice } from "@/lib/trip";
 
@@ -18,14 +18,15 @@ export function TripSummary({
   passengers: number;
   seats?: SeatChoice;
 }) {
+  const { t, price } = useI18n();
   const seatTotal = seats ? seatsFee(seats.outbound) + seatsFee(seats.inbound) : 0;
 
   return (
     <aside className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-      <h2 className="mb-5 text-xl font-semibold">Your trip</h2>
+      <h2 className="mb-5 text-xl font-semibold">{t("Your trip")}</h2>
       <div className="space-y-6">
         <ItineraryLeg
-          label="Outbound"
+          label={t("Outbound")}
           flight={trip.outbound}
           date={departureDate}
           seats={seats?.outbound}
@@ -33,7 +34,7 @@ export function TripSummary({
         {trip.inbound && returnDate ? (
           <div className="border-t border-dashed border-border pt-6">
             <ItineraryLeg
-              label="Return"
+              label={t("Return")}
               flight={trip.inbound}
               date={returnDate}
               seats={seats?.inbound}
@@ -45,20 +46,22 @@ export function TripSummary({
         {seats ? (
           <dl className="mb-3 space-y-1 border-b border-navy/10 pb-3 text-sm">
             <div className="flex justify-between gap-3">
-              <dt>Fares</dt>
-              <dd className="font-bold">{formatPrice(trip.total)}</dd>
+              <dt>{t("Fares")}</dt>
+              <dd className="font-bold">{price(trip.total)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt>Seat fees</dt>
-              <dd className="font-bold">{formatPrice(seatTotal)}</dd>
+              <dt>{t("Seat fees")}</dt>
+              <dd className="font-bold">{price(seatTotal)}</dd>
             </div>
           </dl>
         ) : null}
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm font-bold">
-            Total for {passengers} {passengers === 1 ? "passenger" : "passengers"}
+            {t(passengers === 1 ? "Total for {n} passenger" : "Total for {n} passengers", {
+              n: passengers,
+            })}
           </p>
-          <p className="text-2xl font-extrabold">{formatPrice(trip.total + seatTotal)}</p>
+          <p className="text-2xl font-extrabold">{price(trip.total + seatTotal)}</p>
         </div>
       </div>
     </aside>

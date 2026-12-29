@@ -20,28 +20,35 @@ import {
 import { Input } from "@/components/ui/input";
 import { accountQuery } from "@/lib/account";
 import { cancelBooking, findBooking } from "@/lib/bookings";
+import { getT, useI18n } from "@/lib/i18n";
 import { lookupSchema } from "@/lib/schemas";
 
 type Lookup = z.output<typeof lookupSchema>;
 
 export const Route = createFileRoute("/manage")({
   validateSearch: z.object({ ref: z.string().optional().catch(undefined) }),
-  head: () => ({
-    meta: [
-      { title: "Manage booking | TAPSKY Airlines" },
-      { name: "description", content: "View or cancel your TAPSKY booking." },
-      { property: "og:title", content: "Manage booking | TAPSKY Airlines" },
-      { property: "og:description", content: "View or cancel your TAPSKY booking." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Manage booking")} | TAPSKY Airlines`;
+    const description = t("View or cancel your TAPSKY booking.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: ManagePage,
 });
 
 function ManagePage() {
   const { ref } = Route.useSearch();
   const { data: account } = useQuery(accountQuery);
+  const { t } = useI18n();
   const form = useForm<Lookup>({
     resolver: zodResolver(lookupSchema),
     defaultValues: { reference: ref ?? "", lastName: "" },
@@ -54,10 +61,10 @@ function ManagePage() {
   const cancellation = useMutation({
     mutationFn: (values: Lookup) => cancelBooking(values.reference, values.lastName),
     onSuccess: (result) => {
-      if (result) toast.success("Your booking has been cancelled.");
-      else toast.error("We couldn't find that booking.");
+      if (result) toast.success(t("Your booking has been cancelled."));
+      else toast.error(t("We couldn't find that booking."));
     },
-    onError: () => toast.error("We couldn't cancel your booking. Please try again."),
+    onError: () => toast.error(t("We couldn't cancel your booking. Please try again.")),
   });
 
   const booking = cancellation.data ?? lookup.data;
@@ -65,8 +72,8 @@ function ManagePage() {
   return (
     <>
       <PageHeader
-        title="Manage booking"
-        intro="Enter your booking reference and the lead passenger's last name."
+        title={t("Manage booking")}
+        intro={t("Enter your booking reference and the lead passenger's last name.")}
       />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <Form {...form}>
@@ -80,7 +87,7 @@ function ManagePage() {
               name="reference"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Booking reference</FormLabel>
+                  <FormLabel>{t("Booking reference")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -98,7 +105,7 @@ function ManagePage() {
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Last name</FormLabel>
+                  <FormLabel>{t("Last name")}</FormLabel>
                   <FormControl>
                     <Input {...field} autoComplete="family-name" className="h-12 rounded-xl" />
                   </FormControl>
@@ -111,7 +118,7 @@ function ManagePage() {
               className="h-12 rounded-xl px-6 sm:mt-[1.375rem]"
               disabled={lookup.isPending}
             >
-              {lookup.isPending ? "Searching…" : "Find booking"}
+              {lookup.isPending ? t("Searching…") : t("Find booking")}
             </Button>
           </form>
         </Form>
@@ -119,21 +126,21 @@ function ManagePage() {
         <div className="mt-8" aria-live="polite">
           {lookup.isError ? (
             <p className="text-center font-semibold text-destructive">
-              We couldn't look up your booking. Please try again.
+              {t("We couldn't look up your booking. Please try again.")}
             </p>
           ) : null}
           {lookup.isSuccess && !booking ? (
             <div className="rounded-3xl border border-dashed border-border p-8 text-center">
               <p className="font-semibold">
-                We couldn't find a booking with that reference and last name.
+                {t("We couldn't find a booking with that reference and last name.")}
               </p>
               {account === null ? (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Booked while signed in?{" "}
+                  {t("Booked while signed in?")}{" "}
                   <Link to="/auth" className="font-semibold text-foreground underline">
-                    Sign in
+                    {t("Sign in")}
                   </Link>{" "}
-                  to see it under My bookings.
+                  {t("to see it under My bookings.")}
                 </p>
               ) : null}
             </div>

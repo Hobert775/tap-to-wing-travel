@@ -12,6 +12,7 @@ import {
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { MIN_SEARCH, airportQuery, airportSearchQuery } from "@/lib/airport-search";
 import { AIRPORTS, getAirport } from "@/lib/airports";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Picks any airport in the world by typing. It fills the screen on a phone, so the list stays
@@ -33,6 +34,12 @@ export function AirportField({
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
+  const { lang, t, city: cityName, country: countryName } = useI18n();
+  // Search results carry their own Portuguese names; the featured list is translated here.
+  const cityOf = (airport: { city: string; cityPt?: string | null }) =>
+    lang === "pt" ? (airport.cityPt ?? cityName(airport.city)) : airport.city;
+  const countryOf = (airport: { country: string; countryPt?: string | null }) =>
+    lang === "pt" ? (airport.countryPt ?? countryName(airport.country)) : airport.country;
 
   // Wait for a pause in typing before asking.
   useEffect(() => {
@@ -42,7 +49,8 @@ export function AirportField({
 
   const featured = getAirport(value);
   const chosen = useQuery({ ...airportQuery(value), enabled: !!value && !featured });
-  const city = featured?.city ?? chosen.data?.city;
+  const known = featured ?? chosen.data;
+  const city = known ? cityOf(known) : undefined;
 
   const searching = text.trim().length >= MIN_SEARCH;
   const search = useQuery(airportSearchQuery(term));
@@ -83,19 +91,19 @@ export function AirportField({
           <CommandInput
             value={text}
             onValueChange={setText}
-            placeholder="City, airport, country or code"
+            placeholder={t("City, airport, country or code")}
             className="h-12 text-base"
           />
           <p role="status" className="px-4 pt-3 text-xs font-bold text-muted-foreground">
             {!searching
-              ? "Popular airports. Type to search them all."
+              ? t("Popular airports. Type to search them all.")
               : waiting
-                ? "Searching…"
+                ? t("Searching…")
                 : search.isError
-                  ? "Search isn't working right now. Please try again."
+                  ? t("Search isn't working right now. Please try again.")
                   : results.length
-                    ? "Best matches"
-                    : "No airport matches that spelling."}
+                    ? t("Best matches")
+                    : t("No airport matches that spelling.")}
           </p>
           <CommandList className="max-h-none flex-1">
             <CommandGroup>
@@ -111,7 +119,7 @@ export function AirportField({
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">
-                      {airport.city}, {airport.country}
+                      {cityOf(airport)}, {countryOf(airport)}
                     </span>
                     {"name" in airport ? (
                       <span className="block truncate text-xs opacity-70">{airport.name}</span>

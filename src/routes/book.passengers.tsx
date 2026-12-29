@@ -7,24 +7,37 @@ import { BookingSteps } from "@/components/booking-steps";
 import { TripGuard } from "@/components/trip-guard";
 import { TripSummary } from "@/components/trip-summary";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { getT, useI18n } from "@/lib/i18n";
 import { passengerSchema, type Passenger } from "@/lib/schemas";
 import { passengerDraft, tripSearchSchema } from "@/lib/trip";
 
 export const Route = createFileRoute("/book/passengers")({
   validateSearch: tripSearchSchema,
-  head: () => ({
-    meta: [
-      { title: "Passenger details | TAPSKY Airlines" },
-      { name: "description", content: "Enter the lead passenger's details for your booking." },
-      { property: "og:title", content: "Passenger details | TAPSKY Airlines" },
-      { property: "og:description", content: "Enter the lead passenger's details." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Passenger details")} | TAPSKY Airlines`;
+    const description = t("Enter the lead passenger's details for your booking.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: PassengersPage,
 });
 
@@ -61,6 +74,7 @@ function PassengersPage() {
 function PassengerForm() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { t } = useI18n();
   const form = useForm<Passenger>({
     resolver: zodResolver(passengerSchema),
     defaultValues: { firstName: "", lastName: "", email: "", phone: "" },
@@ -78,9 +92,9 @@ function PassengerForm() {
 
   return (
     <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
-      <h1 className="text-2xl font-semibold sm:text-3xl">Passenger details</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">{t("Passenger details")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Enter the lead passenger exactly as written on their passport.
+        {t("Enter the lead passenger exactly as written on their passport.")}
       </p>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submit)} noValidate className="mt-6 space-y-5">
@@ -92,7 +106,7 @@ function PassengerForm() {
                 name={item.name}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{item.label}</FormLabel>
+                    <FormLabel>{t(item.label)}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -108,7 +122,7 @@ function PassengerForm() {
             ))}
           </div>
           <Button type="submit" className="h-12 w-full rounded-xl text-base sm:w-auto sm:px-10">
-            Choose seats
+            {t("Choose seats")}
           </Button>
         </form>
       </Form>

@@ -9,21 +9,27 @@ import { ProtectedRoute } from "@/components/protected-route";
 import { Button } from "@/components/ui/button";
 import type { Account } from "@/lib/account";
 import { cancelMyBooking, listMyBookings } from "@/lib/bookings";
+import { getT, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/account")({
   // The server has no session, so it never renders this page's content.
   ssr: false,
-  head: () => ({
-    meta: [
-      { title: "My bookings | TAPSKY Airlines" },
-      { name: "description", content: "Your TAPSKY trips." },
-      { property: "og:title", content: "My bookings | TAPSKY Airlines" },
-      { property: "og:description", content: "Your TAPSKY trips." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("My bookings")} | TAPSKY Airlines`;
+    const description = t("Your TAPSKY trips.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: AccountPage,
 });
 
@@ -35,38 +41,42 @@ function AccountPage() {
 
 function MyBookings({ account }: { account: Account }) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["my-bookings", account.id],
     queryFn: () => listMyBookings(account.id),
   });
   const cancellation = useMutation({
     mutationFn: cancelMyBooking,
-    onSuccess: () => toast.success("Your booking has been cancelled."),
-    onError: () => toast.error("We couldn't cancel your booking. Please try again."),
+    onSuccess: () => toast.success(t("Your booking has been cancelled.")),
+    onError: () => toast.error(t("We couldn't cancel your booking. Please try again.")),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
   });
 
   return (
     <>
-      <PageHeader title="My bookings" intro={`Signed in as ${account.email}`} />
+      <PageHeader
+        title={t("My bookings")}
+        intro={t("Signed in as {email}", { email: account.email })}
+      />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         {isPending ? (
-          <p className="text-center text-muted-foreground">Loading…</p>
+          <p className="text-center text-muted-foreground">{t("Loading…")}</p>
         ) : isError ? (
           <div className="text-center">
-            <p className="font-semibold">We couldn't load your bookings.</p>
+            <p className="font-semibold">{t("We couldn't load your bookings.")}</p>
             <Button className="mt-4 rounded-full" onClick={() => refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           </div>
         ) : data.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border p-8 text-center">
-            <p className="font-semibold">You have no bookings yet.</p>
+            <p className="font-semibold">{t("You have no bookings yet.")}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Booked without signing in? Find it under Manage booking with your reference.
+              {t("Booked without signing in? Find it under Manage booking with your reference.")}
             </p>
             <Button asChild className="mt-5 rounded-full">
-              <Link to="/">Search flights</Link>
+              <Link to="/">{t("Search flights")}</Link>
             </Button>
           </div>
         ) : (

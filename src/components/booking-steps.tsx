@@ -1,12 +1,14 @@
 import { Check } from "lucide-react";
 
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Flights", "Passenger", "Seats", "Review", "Confirmation"];
+const STEPS = ["Flights", "Passenger", "Seats", "Review", "Confirmation"] as const;
 
 export function BookingSteps({ current }: { current: number }) {
+  const { t } = useI18n();
   return (
-    <ol className="mb-8 flex items-center gap-2 sm:gap-3" aria-label="Booking progress">
+    <ol className="mb-8 flex items-center gap-2 sm:gap-3" aria-label={t("Booking progress")}>
       {STEPS.map((step, index) => (
         <li
           key={step}
@@ -26,7 +28,7 @@ export function BookingSteps({ current }: { current: number }) {
           <span
             className={cn("text-sm font-bold", index === current ? "inline" : "hidden md:inline")}
           >
-            {step}
+            {t(step)}
           </span>
           {index < STEPS.length - 1 ? <span className="h-px flex-1 bg-border" /> : null}
         </li>

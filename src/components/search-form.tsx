@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { isRoute } from "@/lib/airports";
 import { MAX_PASSENGERS, addDays, todayInPortugal } from "@/lib/booking-rules";
+import { useI18n, type TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { AirportField } from "./airport-field";
@@ -50,6 +51,7 @@ function Field({
 
 export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
   const navigate = useNavigate();
+  const { t, tx } = useI18n();
   const today = todayInPortugal();
   const [roundTrip, setRoundTrip] = useState(initial.depart ? !!initial.ret : true);
   const [from, setFrom] = useState(initial.from || "LIS");
@@ -59,7 +61,7 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
   );
   const [ret, setRet] = useState(initial.ret || addDays(depart, 7));
   const [pax, setPax] = useState(String(initial.pax || 1));
-  const [error, setError] = useState("");
+  const [error, setError] = useState<TKey | "">("");
 
   function changeDepart(value: string) {
     setDepart(value);
@@ -86,12 +88,12 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
     >
       <div
         role="group"
-        aria-label="Trip type"
+        aria-label={t("Trip type")}
         className="mb-4 inline-flex rounded-full bg-muted p-1"
       >
         {[
-          { label: "Round trip", value: true },
-          { label: "One way", value: false },
+          { label: "Round trip" as const, value: true },
+          { label: "One way" as const, value: false },
         ].map((option) => (
           <button
             key={option.label}
@@ -105,19 +107,19 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-12">
         <div className="col-span-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end lg:col-span-12 xl:col-span-5">
-          <Field label="From" htmlFor="from">
+          <Field label={t("From")} htmlFor="from">
             <AirportField
               id="from"
-              label="From"
+              label={t("From")}
               value={from}
-              placeholder="Departure"
+              placeholder={t("Departure")}
               onChange={(value) => {
                 setFrom(value);
                 setError("");
@@ -129,7 +131,7 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
             variant="outline"
             size="icon"
             className="justify-self-end rounded-full sm:mb-1.5 sm:justify-self-auto"
-            aria-label="Swap departure and destination"
+            aria-label={t("Swap departure and destination")}
             disabled={!to}
             onClick={() => {
               setFrom(to);
@@ -138,12 +140,12 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
           >
             <ArrowRightLeft className="rotate-90 sm:rotate-0" />
           </Button>
-          <Field label="To" htmlFor="to">
+          <Field label={t("To")} htmlFor="to">
             <AirportField
               id="to"
-              label="To"
+              label={t("To")}
               value={to}
-              placeholder="Where to?"
+              placeholder={t("Where to?")}
               onChange={(value) => {
                 setTo(value);
                 setError("");
@@ -151,13 +153,13 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
             />
           </Field>
         </div>
-        <Field label="Departure" htmlFor="depart" className="lg:col-span-4 xl:col-span-2">
+        <Field label={t("Departure")} htmlFor="depart" className="lg:col-span-4 xl:col-span-2">
           <DateField id="depart" value={depart} min={today} onChange={changeDepart} />
         </Field>
-        <Field label="Return" htmlFor="return" className="lg:col-span-4 xl:col-span-2">
+        <Field label={t("Return")} htmlFor="return" className="lg:col-span-4 xl:col-span-2">
           <DateField id="return" value={ret} min={depart} onChange={setRet} disabled={!roundTrip} />
         </Field>
-        <Field label="Passengers" htmlFor="passengers" className="lg:col-span-2 xl:col-span-1">
+        <Field label={t("Passengers")} htmlFor="passengers" className="lg:col-span-2 xl:col-span-1">
           <Select value={pax} onValueChange={setPax}>
             <SelectTrigger id="passengers" className={TRIGGER}>
               <SelectValue />
@@ -177,13 +179,13 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
             className="h-12 w-full rounded-xl bg-sky text-base font-extrabold text-sky-foreground hover:bg-sky/85"
           >
             <Search />
-            Search
+            {t("Search")}
           </Button>
         </div>
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-sm font-semibold text-destructive">
-          {error}
+          {tx(error)}
         </p>
       ) : null}
     </form>

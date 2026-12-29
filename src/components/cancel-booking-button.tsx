@@ -10,6 +10,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export function CancelBookingButton({
   reference,
@@ -22,6 +23,7 @@ export function CancelBookingButton({
   disabled?: boolean;
   onConfirm: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -30,23 +32,23 @@ export function CancelBookingButton({
           className="mt-5 rounded-full text-destructive"
           disabled={busy || !!disabled}
         >
-          {busy ? "Cancelling…" : "Cancel booking"}
+          {busy ? t("Cancelling…") : t("Cancel booking")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel booking {reference}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Cancel booking {reference}?", { reference })}</AlertDialogTitle>
           <AlertDialogDescription>
-            This cancels every flight and passenger on the booking. It can't be undone.
+            {t("This cancels every flight and passenger on the booking. It can't be undone.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep booking</AlertDialogCancel>
+          <AlertDialogCancel>{t("Keep booking")}</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={onConfirm}
           >
-            Yes, cancel it
+            {t("Yes, cancel it")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

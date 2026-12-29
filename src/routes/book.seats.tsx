@@ -8,24 +8,29 @@ import { SeatLegend, SeatMap } from "@/components/seat-map";
 import { TripGuard, type Trip } from "@/components/trip-guard";
 import { Button } from "@/components/ui/button";
 import { getOccupiedSeats } from "@/lib/bookings.functions";
-import { formatPrice } from "@/lib/booking-rules";
+import { getT, useI18n } from "@/lib/i18n";
 import { seatFee, seatsFee } from "@/lib/seats";
 import { seatDraft, tripSearchSchema, type SeatChoice } from "@/lib/trip";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/book/seats")({
   validateSearch: tripSearchSchema,
-  head: () => ({
-    meta: [
-      { title: "Choose your seats | TAPSKY Airlines" },
-      { name: "description", content: "Pick your seats on the cabin map." },
-      { property: "og:title", content: "Choose your seats | TAPSKY Airlines" },
-      { property: "og:description", content: "Pick your seats on the cabin map." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Choose your seats")} | TAPSKY Airlines`;
+    const description = t("Pick your seats on the cabin map.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: SeatsPage,
 });
 
@@ -46,15 +51,17 @@ function SeatPicker({ trip }: { trip: Trip }) {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const pax = search.pax;
+  const { t, price, city } = useI18n();
+  const feeOf = (seat: string) => (seatFee(seat) ? `+${price(seatFee(seat))}` : t("Free"));
   const [leg, setLeg] = useState<Leg>("outbound");
   const [seats, setSeats] = useState<SeatChoice>({ outbound: [], inbound: [] });
   const [notice, setNotice] = useState("");
   useEffect(() => setSeats(seatDraft.read(search)), [search]);
 
   const legs = [
-    { id: "outbound" as Leg, label: "Outbound", flight: trip.outbound, date: search.depart },
+    { id: "outbound" as Leg, label: t("Outbound"), flight: trip.outbound, date: search.depart },
     ...(trip.inbound && search.ret
-      ? [{ id: "inbound" as Leg, label: "Return", flight: trip.inbound, date: search.ret }]
+      ? [{ id: "inbound" as Leg, label: t("Return"), flight: trip.inbound, date: search.ret }]
       : []),
   ];
   const active = legs.find((l) => l.id === leg) ?? legs[0]!;
@@ -78,7 +85,7 @@ function SeatPicker({ trip }: { trip: Trip }) {
     const free = seats[active.id].filter((seat) => !occupancy.data.includes(seat));
     if (free.length !== seats[active.id].length) {
       save({ ...seats, [active.id]: free });
-      setNotice("A seat you had chosen has been taken. Please pick another.");
+      setNotice(t("A seat you had chosen has been taken. Please pick another."));
     }
   });
 
@@ -92,7 +99,7 @@ function SeatPicker({ trip }: { trip: Trip }) {
     } else if (pax === 1) {
       save({ ...seats, [active.id]: [seat] });
     } else {
-      setNotice(`You've chosen all ${pax} seats. Deselect one to pick another.`);
+      setNotice(t("You've chosen all {n} seats. Deselect one to pick another.", { n: pax }));
     }
   }
 
@@ -106,7 +113,7 @@ function SeatPicker({ trip }: { trip: Trip }) {
       className="h-12 w-full rounded-xl text-base"
       onClick={() => navigate({ to: "/book/review", search })}
     >
-      Continue to summary
+      {t("Continue to summary")}
     </Button>
   ) : missing === 0 ? (
     <Button
@@ -117,24 +124,33 @@ function SeatPicker({ trip }: { trip: Trip }) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
     >
-      Choose {incomplete.label.toLowerCase()} seats
+      {incomplete.id === "outbound" ? t("Choose outbound seats") : t("Choose return seats")}
     </Button>
   ) : (
     <Button className="h-12 w-full rounded-xl text-base" disabled>
-      Choose {missing} more {missing === 1 ? "seat" : "seats"}
+      {t(missing === 1 ? "Choose {n} more seat" : "Choose {n} more seats", { n: missing })}
     </Button>
   );
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold sm:text-3xl">Choose your seats</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">{t("Choose your seats")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Pick {pax} {pax === 1 ? "seat" : "seats"}
-        {legs.length > 1 ? " for each flight" : ""}. Seat fees are per seat and per flight.
+        {t(
+          legs.length > 1
+            ? pax === 1
+              ? "Pick {n} seat for each flight."
+              : "Pick {n} seats for each flight."
+            : pax === 1
+              ? "Pick {n} seat."
+              : "Pick {n} seats.",
+          { n: pax },
+        )}{" "}
+        {t("Seat fees are per seat and per flight.")}
       </p>
 
       {legs.length > 1 ? (
-        <div role="group" aria-label="Flight" className="mt-5 flex flex-wrap gap-2">
+        <div role="group" aria-label={t("Flight")} className="mt-5 flex flex-wrap gap-2">
           {legs.map((item) => (
             <button
               key={item.id}
@@ -162,32 +178,34 @@ function SeatPicker({ trip }: { trip: Trip }) {
           <SeatLegend />
           <div className="border-t border-border pt-5">
             <p className="text-sm font-extrabold">
-              {active.label}: {active.flight.originCity} to{" "}
-              {active.flight.destinationCity}
+              {active.label}:{" "}
+              {t("{from} to {to}", {
+                from: city(active.flight.originCity),
+                to: city(active.flight.destinationCity),
+              })}
             </p>
             <p className="text-xs text-muted-foreground">
-              {active.flight.flightNumber} · {selected.length} of {pax} chosen
+              {active.flight.flightNumber} ·{" "}
+              {t("{n} of {total} chosen", { n: selected.length, total: pax })}
             </p>
             {selected.length ? (
-              <ul className="mt-3 space-y-2" aria-label="Selected seats">
+              <ul className="mt-3 space-y-2" aria-label={t("Selected seats")}>
                 {selected.map((seat) => (
                   <li
                     key={seat}
                     className="flex items-center justify-between rounded-xl bg-sky-soft px-3 py-2 text-sm"
                   >
-                    <span className="font-extrabold">Seat {seat}</span>
-                    <span className="font-bold">
-                      {seatFee(seat) ? `+${formatPrice(seatFee(seat))}` : "Free"}
-                    </span>
+                    <span className="font-extrabold">{t("Seat {seat}", { seat })}</span>
+                    <span className="font-bold">{feeOf(seat)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-muted-foreground">Tap a seat on the map.</p>
+              <p className="mt-3 text-sm text-muted-foreground">{t("Tap a seat on the map.")}</p>
             )}
             <div className="mt-4 flex justify-between text-sm">
-              <span>Seat fees, all flights</span>
-              <span className="font-extrabold">{formatPrice(fees)}</span>
+              <span>{t("Seat fees, all flights")}</span>
+              <span className="font-extrabold">{price(fees)}</span>
             </div>
           </div>
           <p role="status" className="text-sm font-semibold text-destructive empty:hidden">
@@ -196,19 +214,19 @@ function SeatPicker({ trip }: { trip: Trip }) {
           <div className="hidden lg:block">{action}</div>
           <Button asChild variant="link" className="px-0">
             <Link to="/book/passengers" search={search}>
-              Back to passenger details
+              {t("Back to passenger details")}
             </Link>
           </Button>
         </aside>
 
         <div className="min-w-0 lg:order-1">
           {occupancy.isPending ? (
-            <p className="py-16 text-center text-muted-foreground">Loading the seat map…</p>
+            <p className="py-16 text-center text-muted-foreground">{t("Loading the seat map…")}</p>
           ) : occupancy.isError ? (
             <div className="py-16 text-center">
-              <p className="font-semibold">We couldn't load the seat map.</p>
+              <p className="font-semibold">{t("We couldn't load the seat map.")}</p>
               <Button className="mt-4 rounded-full" onClick={() => occupancy.refetch()}>
-                Try again
+                {t("Try again")}
               </Button>
             </div>
           ) : (
@@ -221,10 +239,8 @@ function SeatPicker({ trip }: { trip: Trip }) {
         <p className="mb-2 truncate text-center text-xs font-bold">
           {notice ||
             (selected.length
-              ? selected
-                  .map((s) => `${s} ${seatFee(s) ? `+${formatPrice(seatFee(s))}` : "Free"}`)
-                  .join(" · ")
-              : "No seats chosen yet")}
+              ? selected.map((s) => `${s} ${feeOf(s)}`).join(" · ")
+              : t("No seats chosen yet"))}
         </p>
         {action}
       </div>

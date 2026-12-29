@@ -1,3 +1,6 @@
+import type { Lang } from "./i18n/lang";
+import { cityName } from "./i18n/places";
+
 export interface Flight {
   id: string;
   flightNumber: string;
@@ -57,7 +60,8 @@ export function filterAndSort(flights: Flight[], filters: FlightFilters, sort: S
       return true;
     })
     .sort((a, b) => {
-      const primary = sort === "duration" ? a.durationMinutes - b.durationMinutes : a.price - b.price;
+      const primary =
+        sort === "duration" ? a.durationMinutes - b.durationMinutes : a.price - b.price;
       return primary || a.departureTime.localeCompare(b.departureTime);
     });
 }
@@ -174,22 +178,49 @@ export function formatDuration(minutes: number): string {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
-export function formatPrice(amount: number): string {
-  return `€${amount.toLocaleString("en-IE")}`;
+export function formatPrice(amount: number, lang: Lang = "en"): string {
+  if (lang === "en") return `€${amount.toLocaleString("en-IE")}`;
+  return amount.toLocaleString("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
 }
 
-export function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+const WEEKDAYS_PT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const MONTHS_PT = "jan fev mar abr mai jun jul ago set out nov dez".split(" ");
+
+export function formatDate(
+  date: string,
+  lang: Lang = "en",
+  { year = true }: { year?: boolean } = {},
+): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  // Written out here: Intl's short Portuguese dates are all numbers and vary between engines.
+  if (lang === "pt") {
+    const text = `${WEEKDAYS_PT[day.getUTCDay()]}, ${day.getUTCDate()} ${MONTHS_PT[day.getUTCMonth()]}`;
+    return year ? `${text} ${day.getUTCFullYear()}` : text;
+  }
+  return day.toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
-    year: "numeric",
+    ...(year ? { year: "numeric" } : {}),
     timeZone: "UTC",
   });
 }
 
-export function stopsLabel(flight: Pick<Flight, "stops" | "stopCities">): string {
-  if (flight.stops === 0) return "Nonstop";
-  const label = flight.stops === 1 ? "1 stop" : `${flight.stops} stops`;
-  return flight.stopCities ? `${label} · ${flight.stopCities}` : label;
+export function stopsLabel(
+  flight: Pick<Flight, "stops" | "stopCities">,
+  lang: Lang = "en",
+): string {
+  const pt = lang === "pt";
+  if (flight.stops === 0) return pt ? "Direto" : "Nonstop";
+  const word = pt ? ["escala", "escalas"] : ["stop", "stops"];
+  const label = `${flight.stops} ${word[flight.stops === 1 ? 0 : 1]}`;
+  const cities = flight.stopCities
+    ?.split(", ")
+    .map((city) => cityName(city, lang))
+    .join(", ");
+  return cities ? `${label} · ${cities}` : label;
 }

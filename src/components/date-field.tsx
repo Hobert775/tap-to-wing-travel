@@ -1,10 +1,11 @@
 import { format } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
+import { pt } from "react-day-picker/locale";
 
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatDate } from "@/lib/booking-rules";
+import { useI18n } from "@/lib/i18n";
 
 function toDate(iso: string): Date {
   const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
@@ -25,6 +26,7 @@ export function DateField({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const { lang, t, date: formatted } = useI18n();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -35,16 +37,17 @@ export function DateField({
       >
         <CalendarDays className="size-4 shrink-0 text-ring" />
         {disabled ? (
-          "One way"
+          t("One way")
         ) : value ? (
-          formatDate(value).replace(/ \d{4}$/, "")
+          formatted(value, { year: false })
         ) : (
-          <span className="text-muted-foreground">Pick a date</span>
+          <span className="text-muted-foreground">{t("Pick a date")}</span>
         )}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
+          {...(lang === "pt" ? { locale: pt } : {})}
           {...(value ? { selected: toDate(value), defaultMonth: toDate(value) } : {})}
           disabled={{ before: toDate(min) }}
           onSelect={(date) => {

@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
 import { FlightFiltersPanel } from "@/components/flight-filters";
 import { FlightRoute } from "@/components/flight-route";
+import { RouteError, RouteNotFound } from "@/components/route-messages";
 import { SearchForm } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,8 +22,6 @@ import {
   MAX_PASSENGERS,
   filterAndSort,
   fliesOn,
-  formatDate,
-  formatPrice,
   hasDeparted,
   isIsoDate,
   returnsAfterArrival,
@@ -31,6 +30,7 @@ import {
   type SortKey,
 } from "@/lib/booking-rules";
 import { routeFlightsQuery } from "@/lib/flight-queries";
+import { getT, useI18n } from "@/lib/i18n";
 
 const searchSchema = z.object({
   from: z.string().default("").catch(""),
@@ -53,28 +53,30 @@ export const Route = createFileRoute("/search")({
       await context.queryClient.ensureQueryData(routeFlightsQuery(deps.from, deps.to));
     }
   },
-  head: () => ({
-    meta: [
-      { title: "Choose your flight | TAPSKY Airlines" },
-      { name: "description", content: "Compare TAPSKY flight times, stops and fares." },
-      { property: "og:title", content: "Choose your flight | TAPSKY Airlines" },
-      { property: "og:description", content: "Compare TAPSKY flight times, stops and fares." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => {
+    const t = getT();
+    const title = `${t("Choose your flight")} | TAPSKY Airlines`;
+    const description = t("Compare TAPSKY flight times, stops and fares.");
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: SearchPage,
-  errorComponent: ({ error }: ErrorComponentProps) => (
-    <p className="p-16 text-center">
-      {error instanceof Error ? error.message : "Something went wrong. Please try again."}
-    </p>
-  ),
-  notFoundComponent: () => <p className="p-16 text-center">Page not found.</p>,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
 });
 
 function SearchPage() {
   const search = Route.useSearch();
+  const { t } = useI18n();
   const valid =
     isRoute(search.from, search.to) &&
     isIsoDate(search.depart) &&
@@ -83,7 +85,7 @@ function SearchPage() {
   if (!valid) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <h1 className="mb-6 text-3xl font-semibold">Where would you like to go?</h1>
+        <h1 className="mb-6 text-3xl font-semibold">{t("Where would you like to go?")}</h1>
         <SearchForm />
       </div>
     );
@@ -95,6 +97,7 @@ function Results() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [editing, setEditing] = useState(false);
+  const { t, price, date: formatted, city } = useI18n();
   const { data: flights } = useSuspenseQuery(routeFlightsQuery(search.from, search.to));
   const pax = Math.max(1, Math.min(MAX_PASSENGERS, Math.round(search.pax)));
   const roundTrip = !!search.ret;
@@ -133,7 +136,8 @@ function Results() {
   const origin = choosingReturn ? search.to : search.from;
   const destination = choosingReturn ? search.from : search.to;
 
-  const cityOf = (code: string) => flights.find((f) => f.originCode === code)?.originCity ?? code;
+  const cityOf = (code: string) =>
+    city(flights.find((f) => f.originCode === code)?.originCity ?? code);
 
   const update = (next: Partial<z.output<typeof searchSchema>>) =>
     navigate({
@@ -176,11 +180,11 @@ function Results() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-semibold">
-                {cityOf(origin)} to {cityOf(destination)}
+                {t("{from} to {to}", { from: cityOf(origin), to: cityOf(destination) })}
               </h1>
               <p className="mt-1 text-sm text-navy-foreground/75">
-                {formatDate(date)} · {pax} {pax === 1 ? "passenger" : "passengers"} ·{" "}
-                {roundTrip ? "Round trip" : "One way"}
+                {formatted(date)} · {t(pax === 1 ? "{n} passenger" : "{n} passengers", { n: pax })}{" "}
+                · {roundTrip ? t("Round trip") : t("One way")}
               </p>
             </div>
             <Button
@@ -189,7 +193,7 @@ function Results() {
               aria-expanded={editing}
               onClick={() => setEditing((v) => !v)}
             >
-              {editing ? "Close" : "Edit search"}
+              {editing ? t("Close") : t("Edit search")}
             </Button>
           </div>
           {editing ? (
@@ -212,25 +216,26 @@ function Results() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden h-fit rounded-3xl border border-border p-6 shadow-soft lg:block">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Filters</h2>
+            <h2 className="text-xl font-semibold">{t("Filters")}</h2>
             {activeFilters ? (
               <Button variant="link" size="xs" onClick={clearFilters}>
-                Clear
+                {t("Clear")}
               </Button>
             ) : null}
           </div>
           {panel}
         </aside>
 
-        <section aria-label="Flights" className="min-w-0">
+        <section aria-label={t("Flights")} className="min-w-0">
           {chosen ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-soft p-4">
               <p className="text-sm">
-                <span className="font-extrabold">Outbound chosen:</span> {chosen.flightNumber},{" "}
-                {formatDate(search.depart)}, {chosen.departureTime} · {formatPrice(chosen.price)}
+                <span className="font-extrabold">{t("Outbound chosen:")}</span>{" "}
+                {chosen.flightNumber}, {formatted(search.depart)}, {chosen.departureTime} ·{" "}
+                {price(chosen.price)}
               </p>
               <Button variant="link" size="sm" onClick={() => update({ out: undefined })}>
-                Change
+                {t("Change")}
               </Button>
             </div>
           ) : null}
@@ -240,12 +245,15 @@ function Results() {
               <h2 className="text-xl font-semibold">
                 {roundTrip
                   ? choosingReturn
-                    ? "Choose your return"
-                    : "Choose your outbound"
-                  : "Choose your flight"}
+                    ? t("Choose your return")
+                    : t("Choose your outbound")
+                  : t("Choose your flight")}
               </h2>
               <p className="text-sm text-muted-foreground" role="status">
-                {results.length} of {available.length} flights
+                {t("{shown} of {total} flights", {
+                  shown: results.length,
+                  total: available.length,
+                })}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -253,24 +261,28 @@ function Results() {
                 <SheetTrigger asChild>
                   <Button variant="outline" className="rounded-full lg:hidden">
                     <SlidersHorizontal />
-                    Filters{activeFilters ? ` (${activeFilters})` : ""}
+                    {t("Filters")}
+                    {activeFilters ? ` (${activeFilters})` : ""}
                   </Button>
                 </SheetTrigger>
                 <SheetContent className="overflow-y-auto" aria-describedby={undefined}>
-                  <SheetTitle className="mb-6">Filters</SheetTitle>
+                  <SheetTitle className="mb-6">{t("Filters")}</SheetTitle>
                   {panel}
                   <Button variant="outline" className="mt-8 w-full" onClick={clearFilters}>
-                    Clear filters
+                    {t("Clear filters")}
                   </Button>
                 </SheetContent>
               </Sheet>
               <Select value={sort} onValueChange={(value) => update({ sort: value })}>
-                <SelectTrigger aria-label="Sort by" className="w-44 rounded-full font-semibold">
+                <SelectTrigger
+                  aria-label={t("Sort by")}
+                  className="w-56 rounded-full font-semibold"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="price">Cheapest first</SelectItem>
-                  <SelectItem value="duration">Shortest first</SelectItem>
+                  <SelectItem value="price">{t("Cheapest first")}</SelectItem>
+                  <SelectItem value="duration">{t("Shortest first")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -280,14 +292,14 @@ function Results() {
             <div className="rounded-3xl border border-dashed border-border p-10 text-center">
               <p className="font-semibold">
                 {available.length
-                  ? "No flights match these filters."
-                  : "No flights left for these dates. Try another date."}
+                  ? t("No flights match these filters.")
+                  : t("No flights left for these dates. Try another date.")}
               </p>
               <Button
                 className="mt-4 rounded-full"
                 onClick={available.length ? clearFilters : () => setEditing(true)}
               >
-                {available.length ? "Clear filters" : "Change dates"}
+                {available.length ? t("Clear filters") : t("Change dates")}
               </Button>
             </div>
           ) : (
@@ -306,17 +318,19 @@ function Results() {
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-dashed border-border p-5 md:flex-col md:justify-center md:border-t-0 md:border-l">
                     <div className="md:text-center">
-                      <p className="text-2xl font-extrabold">{formatPrice(flight.price)}</p>
+                      <p className="text-2xl font-extrabold">{price(flight.price)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {pax > 1 ? `${formatPrice(flight.price * pax)} for ${pax}` : "per person"}
+                        {pax > 1
+                          ? t("{price} for {n}", { price: price(flight.price * pax), n: pax })
+                          : t("per person")}
                       </p>
                     </div>
                     <Button
                       className="rounded-full px-6"
                       onClick={() => select(flight)}
-                      aria-label={`Select flight ${flight.flightNumber}`}
+                      aria-label={t("Select flight {flight}", { flight: flight.flightNumber })}
                     >
-                      Select
+                      {t("Select")}
                     </Button>
                   </div>
                 </li>
