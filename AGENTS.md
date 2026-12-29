@@ -31,6 +31,8 @@ use the editor.
 
 ## Architecture
 
-- Bookings, seats and admin tables have row security with no policies and are reached only through server functions using the service role. Why: travellers have no accounts, so a policy cannot tell who owns a row.
-- Staff sign-in is the app's own (`admins` table plus encrypted session cookie), and every admin server function calls `requireAdmin` first. Why: the owner asked for an admins table instead of provider accounts.
-- Fares, seat fees and seat availability are decided on the server, and the `booked_seats` primary key blocks double booking. Why: browser values cannot be trusted and two travellers can confirm at once.
+- The database enforces access (row security, column grants, triggers); app code uses the publishable key or the signed-in user's token, never the service role. Why: anyone can call the data API directly.
+- Booking prices, seat rules and allowed status changes live in database triggers, and the `booked_seats` primary key blocks double booking. Why: browser values cannot be trusted and two travellers can confirm at once. Keep `src/lib/booking-rules.ts` and `seats.ts` in step with them.
+- Guests reach existing bookings only through `lookup_booking` and `cancel_booking` (reference plus last name, never another account's). Why: they have no identity for row rules to check.
+- Roles are `profiles.role`, changeable only by admins and read through `is_admin()`. Why: the owner asked for a role column on profiles, so grants and a trigger block self-promotion.
+- Signed-in pages use `ssr: false` with `ProtectedRoute`; admin server functions use the `requireAdmin` middleware. Why: the session lives in the browser.

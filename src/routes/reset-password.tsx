@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useHydrated } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,8 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordPage() {
   // The emailed link signs the visitor in; without that there is nothing to change.
   const { data: account, isPending } = useQuery(accountQuery);
+  // The server can't know who this is, so the first browser render must match it.
+  const hydrated = useHydrated();
   const form = useForm<{ password: string }>({
     resolver: zodResolver(newPasswordSchema),
     defaultValues: { password: "" },
@@ -51,7 +53,7 @@ function ResetPasswordPage() {
     <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <div className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8">
         <h1 className="text-2xl font-semibold">Choose a new password</h1>
-        {isPending ? (
+        {!hydrated || isPending ? (
           <p className="mt-4 text-muted-foreground">Checking your link…</p>
         ) : mutation.isSuccess ? (
           <>
