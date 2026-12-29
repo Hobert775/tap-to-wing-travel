@@ -1,6 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, createFileRoute, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,7 +7,8 @@ import { BookingSteps } from "@/components/booking-steps";
 import { TripGuard, type Trip } from "@/components/trip-guard";
 import { TripSummary } from "@/components/trip-summary";
 import { Button } from "@/components/ui/button";
-import { createBooking } from "@/lib/bookings.functions";
+import { accountQuery } from "@/lib/account";
+import { createBooking } from "@/lib/bookings";
 import type { Passenger } from "@/lib/schemas";
 import {
   confirmedBooking,
@@ -55,20 +55,19 @@ function Review({ trip }: { trip: Trip }) {
     setPassenger(passengerDraft.read());
   }, [search]);
 
-  const book = useServerFn(createBooking);
+  const { data: account } = useQuery(accountQuery);
+  const here = useLocation({ select: (location) => location.href });
   const mutation = useMutation({
     mutationFn: (details: Passenger) =>
-      book({
-        data: {
-          ...details,
-          outboundId: trip.outbound.id,
-          returnId: trip.inbound?.id ?? null,
-          departureDate: search.depart,
-          returnDate: trip.inbound ? (search.ret ?? null) : null,
-          passengers: search.pax,
-          outboundSeats: seats.outbound,
-          returnSeats: trip.inbound ? seats.inbound : [],
-        },
+      createBooking({
+        passenger: details,
+        outbound: trip.outbound,
+        inbound: trip.inbound ?? null,
+        departureDate: search.depart,
+        returnDate: trip.inbound ? (search.ret ?? null) : null,
+        passengers: search.pax,
+        outboundSeats: seats.outbound,
+        returnSeats: trip.inbound ? seats.inbound : [],
       }),
     onSuccess: (result, details) => {
       if (!result.ok) {
@@ -144,6 +143,23 @@ function Review({ trip }: { trip: Trip }) {
         <p className="mt-4 rounded-2xl bg-sky-soft p-4 text-sm">
           No payment is taken now. Confirming saves your booking and gives you a reference code.
         </p>
+        {account ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            This booking will appear under My bookings.
+          </p>
+        ) : account === null ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Booking as a guest.{" "}
+            <Link
+              to="/auth"
+              search={{ redirect: here }}
+              className="font-semibold text-foreground underline"
+            >
+              Sign in
+            </Link>{" "}
+            first to keep it under My bookings.
+          </p>
+        ) : null}
         <Button
           className="mt-6 h-12 w-full rounded-xl bg-sky text-base font-extrabold text-sky-foreground hover:bg-sky/85"
           disabled={busy}

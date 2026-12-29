@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { CircleCheck, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -8,7 +7,8 @@ import { toast } from "sonner";
 import { BookingDetails } from "@/components/booking-details";
 import { BookingSteps } from "@/components/booking-steps";
 import { Button } from "@/components/ui/button";
-import { findBooking } from "@/lib/bookings.functions";
+import { accountQuery } from "@/lib/account";
+import { findBooking } from "@/lib/bookings";
 import { confirmedBooking } from "@/lib/trip";
 
 export const Route = createFileRoute("/book/confirmation")({
@@ -30,10 +30,10 @@ function ConfirmationPage() {
   const [saved, setSaved] = useState<{ reference: string; lastName: string } | null>();
   useEffect(() => setSaved(confirmedBooking.read()), []);
 
-  const lookup = useServerFn(findBooking);
+  const { data: account } = useQuery(accountQuery);
   const { data: booking } = useQuery({
     queryKey: ["booking", saved?.reference],
-    queryFn: () => lookup({ data: saved ?? { reference: "", lastName: "" } }),
+    queryFn: () => findBooking(saved?.reference ?? "", saved?.lastName ?? ""),
     enabled: !!saved,
   });
 
@@ -89,6 +89,11 @@ function ConfirmationPage() {
             Manage booking
           </Link>
         </Button>
+        {account ? (
+          <Button asChild variant="outline" className="rounded-full">
+            <Link to="/account">My bookings</Link>
+          </Button>
+        ) : null}
         <Button asChild variant="outline" className="rounded-full">
           <Link to="/">Book another flight</Link>
         </Button>

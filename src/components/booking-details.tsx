@@ -1,4 +1,4 @@
-import type { Booking } from "@/lib/bookings.server";
+import type { Booking } from "@/lib/bookings";
 import { formatPrice } from "@/lib/booking-rules";
 import { cn } from "@/lib/utils";
 

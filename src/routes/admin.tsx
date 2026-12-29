@@ -1,13 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { LayoutDashboard, LogOut, Plane, RotateCcw, Ticket } from "lucide-react";
 
-import { AdminLogin } from "@/components/admin/admin-login";
-import { signOut } from "@/lib/admin.functions";
-import { adminQuery } from "@/lib/admin-queries";
+import { ProtectedRoute } from "@/components/protected-route";
+import { useSignOut } from "@/hooks/use-sign-out";
 
 export const Route = createFileRoute("/admin")({
+  // The session lives in the browser, so the server never renders anything under /admin.
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Admin | TAPSKY Airlines" },
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminLayout,
+  component: AdminPage,
 });
 
 const SECTIONS = [
@@ -29,22 +28,16 @@ const SECTIONS = [
   { to: "/admin/cancellations", label: "Cancellations", icon: RotateCcw },
 ] as const;
 
-function AdminLayout() {
-  const queryClient = useQueryClient();
-  const { data: admin, isPending } = useQuery(adminQuery);
-  const logout = useServerFn(signOut);
-  const leave = useMutation({
-    mutationFn: () => logout(),
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: ["admin", "dashboard"] });
-      return queryClient.invalidateQueries({ queryKey: ["admin", "me"] });
-    },
-  });
+function AdminPage() {
+  return (
+    <ProtectedRoute adminOnly from="/admin">
+      {(account) => <AdminLayout email={account.email} />}
+    </ProtectedRoute>
+  );
+}
 
-  if (isPending) {
-    return <p className="p-16 text-center text-muted-foreground">Loading…</p>;
-  }
-  if (!admin) return <AdminLogin />;
+function AdminLayout({ email }: { email: string }) {
+  const signOut = useSignOut();
 
   return (
     <div className="min-h-screen bg-muted md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
@@ -69,10 +62,10 @@ function AdminLayout() {
           ))}
         </nav>
         <div className="border-t border-navy-foreground/10 px-5 py-4 md:mt-auto">
-          <p className="truncate text-xs text-navy-foreground/60">{admin.email}</p>
+          <p className="truncate text-xs text-navy-foreground/60">{email}</p>
           <button
             type="button"
-            onClick={() => leave.mutate()}
+            onClick={() => void signOut()}
             className="mt-2 flex cursor-pointer items-center gap-2 text-sm font-semibold hover:text-sky"
           >
             <LogOut className="size-4" />

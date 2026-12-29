@@ -1,4 +1,6 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/integrations/supabase/types";
 
 import { arrivalFor } from "./admin-rules";
 import { getAirport, isServedRoute } from "./airports";
@@ -11,7 +13,10 @@ type Result = { ok: true; message: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
 const SAVE_FAILED = "We couldn't save that flight. Please try again.";
 
-export async function saveFlightRecord(input: FlightInput): Promise<Result> {
+export async function saveFlightRecord(
+  db: SupabaseClient<Database>,
+  input: FlightInput,
+): Promise<Result> {
   const { id, originCode, destinationCode, date, time, price, totalSeats } = input;
   const origin = getAirport(originCode);
   const destination = getAirport(destinationCode);
@@ -20,8 +25,7 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
   }
 
   const existing = id
-    ? (await supabaseAdmin.from("flights").select("*").eq("id", id).eq("active", true).maybeSingle())
-        .data
+    ? (await db.from("flights").select("*").eq("id", id).eq("active", true).maybeSingle()).data
     : null;
   if (id && !existing) return fail("That flight no longer exists.");
   if (!id && !date) return fail("Choose a date.");
@@ -35,7 +39,7 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
     existing.destination_code !== destinationCode;
 
   if (existing) {
-    const booked = await supabaseAdmin
+    const booked = await db
       .from("bookings")
       .select("id", { count: "exact", head: true })
       .eq("status", "confirmed")
@@ -44,7 +48,7 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
     if (booked.count && (routeChanged || date !== existing.departure_date)) {
       return fail("This flight has bookings, so its route and date can't change.");
     }
-    const seats = await supabaseAdmin.from("booked_seats").select("seat").eq("flight_id", existing.id);
+    const seats = await db.from("booked_seats").select("seat").eq("flight_id", existing.id);
     if (seats.error) return fail(SAVE_FAILED);
     if (seats.data.some((row) => seatIndex(row.seat) >= totalSeats)) {
       return fail("Some booked seats would no longer exist. Choose a higher number of seats.");
@@ -54,7 +58,7 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
   // Flight time, stops and aircraft come from the quickest flight already on this route.
   let template = existing && !routeChanged ? existing : null;
   if (!template) {
-    const { data } = await supabaseAdmin
+    const { data } = await db
       .from("flights")
       .select("*")
       .in("origin_code", [originCode, destinationCode])
@@ -89,7 +93,7 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
   };
 
   if (existing) {
-    const { error } = await supabaseAdmin.from("flights").update(values).eq("id", existing.id);
+    const { error } = await db.from("flights").update(values).eq("id", existing.id);
     if (error) {
       console.error(error);
       return fail(SAVE_FAILED);
@@ -98,16 +102,14 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
   }
 
   // Flights added here are numbered from TS901.
-  const { data: last } = await supabaseAdmin
+  const { data: last } = await db
     .from("flights")
     .select("flight_number")
     .like("flight_number", "TS9%")
     .order("flight_number", { ascending: false })
     .limit(1);
   const number = `TS${Math.max(900, Number(last?.[0]?.flight_number.slice(2) ?? 900)) + 1}`;
-  const { error } = await supabaseAdmin
-    .from("flights")
-    .insert({ ...values, flight_number: number });
+  const { error } = await db.from("flights").insert({ ...values, flight_number: number });
   if (error) {
     console.error(error);
     return fail(SAVE_FAILED);
@@ -116,16 +118,16 @@ export async function saveFlightRecord(input: FlightInput): Promise<Result> {
 }
 
 /** Flights that appear on a booking are taken off sale instead of erased. */
-export async function removeFlight(id: string): Promise<Result> {
-  const used = await supabaseAdmin
+export async function removeFlight(db: SupabaseClient<Database>, id: string): Promise<Result> {
+  const used = await db
     .from("bookings")
     .select("id", { count: "exact", head: true })
     .or(`outbound_flight_id.eq.${id},return_flight_id.eq.${id}`);
   if (used.error) return fail("We couldn't delete that flight. Please try again.");
 
   const { error } = used.count
-    ? await supabaseAdmin.from("flights").update({ active: false }).eq("id", id)
-    : await supabaseAdmin.from("flights").delete().eq("id", id);
+    ? await db.from("flights").update({ active: false }).eq("id", id)
+    : await db.from("flights").delete().eq("id", id);
   if (error) {
     console.error(error);
     return fail("We couldn't delete that flight. Please try again.");

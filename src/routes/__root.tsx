@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -130,6 +131,20 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // The admin dashboard has its own layout, without the public menu or footer.
   const isAdmin = useRouterState({ select: (s) => /^\/admin(\/|$)/.test(s.location.pathname) });
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") {
+        // Drop anything that was read with the old session.
+        for (const key of ["admin", "my-bookings", "booking"]) {
+          queryClient.removeQueries({ queryKey: [key] });
+        }
+      }
+      void queryClient.invalidateQueries({ queryKey: ["account"] });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

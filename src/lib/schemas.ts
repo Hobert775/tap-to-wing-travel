@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { MAX_PASSENGERS } from "./booking-rules";
-
 const name = (label: string) =>
   z
     .string()
@@ -28,16 +26,6 @@ export const passengerSchema = z.object({
 
 export type Passenger = z.infer<typeof passengerSchema>;
 
-export const bookingInputSchema = passengerSchema.extend({
-  outboundId: z.uuid(),
-  returnId: z.uuid().nullable(),
-  departureDate: z.iso.date(),
-  returnDate: z.iso.date().nullable(),
-  passengers: z.number().int().min(1).max(MAX_PASSENGERS),
-  outboundSeats: z.array(z.string().max(3)).max(MAX_PASSENGERS),
-  returnSeats: z.array(z.string().max(3)).max(MAX_PASSENGERS),
-});
-
 export const lookupSchema = z.object({
   reference: z
     .string()
@@ -47,10 +35,24 @@ export const lookupSchema = z.object({
   lastName: z.string().trim().min(1, "Enter the passenger's last name.").max(60),
 });
 
-export const adminSignInSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email("Enter your admin email.")),
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Enter a valid email address."));
+const newPassword = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .max(72, "Use up to 72 characters.");
+
+export const signInSchema = z.object({
+  email,
   password: z.string().min(1, "Enter your password.").max(200),
 });
+export const signUpSchema = z.object({ email, password: newPassword });
+/** The reset form has no password box, so whatever is there is accepted. */
+export const forgotPasswordSchema = z.object({ email, password: z.string() });
+export const newPasswordSchema = z.object({ password: newPassword });
 
 export const flightInputSchema = z.object({
   id: z.uuid().optional(),

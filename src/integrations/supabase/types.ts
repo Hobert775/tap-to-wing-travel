@@ -97,9 +97,11 @@ export type Database = {
           return_date: string | null
           return_flight_id: string | null
           return_seats: string[]
+          search_text: string | null
           seat_fee_eur: number
           status: string
           total_price_eur: number
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -119,9 +121,11 @@ export type Database = {
           return_date?: string | null
           return_flight_id?: string | null
           return_seats?: string[]
+          search_text?: never
           seat_fee_eur?: number
           status?: string
           total_price_eur: number
+          user_id?: string | null
         }
         Update: {
           cancelled_at?: string | null
@@ -140,9 +144,11 @@ export type Database = {
           return_date?: string | null
           return_flight_id?: string | null
           return_seats?: string[]
+          search_text?: never
           seat_fee_eur?: number
           status?: string
           total_price_eur?: number
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -157,6 +163,13 @@ export type Database = {
             columns: ["return_flight_id"]
             isOneToOne: false
             referencedRelation: "flights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -228,6 +241,25 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+        }
+        Relationships: []
+      }
       sign_in_attempts: {
         Row: {
           attempts: number
@@ -252,6 +284,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      airport_time_zone: { Args: { _code: string }; Returns: string }
+      cancel_booking: {
+        Args: { _last_name: string; _reference: string }
+        Returns: boolean
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      lookup_booking: {
+        Args: { _last_name: string; _reference: string }
+        Returns: {
+          cancelled_at: string | null
+          created_at: string
+          departure_date: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          outbound_flight_id: string
+          outbound_seats: string[]
+          passengers: number
+          phone: string
+          reference: string
+          refund_processed: boolean
+          return_date: string | null
+          return_flight_id: string | null
+          return_seats: string[]
+          search_text: string | null
+          seat_fee_eur: number
+          status: string
+          total_price_eur: number
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      name_key: { Args: { _name: string }; Returns: string }
       take_sign_in_attempt: {
         Args: { _key: string; _limit: number; _window: string }
         Returns: boolean

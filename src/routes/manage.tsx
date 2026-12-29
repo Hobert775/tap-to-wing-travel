@@ -1,28 +1,25 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { BookingDetails } from "@/components/booking-details";
+import { CancelBookingButton } from "@/components/cancel-booking-button";
 import { PageHeader } from "@/components/page-header";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { cancelBooking, findBooking } from "@/lib/bookings.functions";
+import { accountQuery } from "@/lib/account";
+import { cancelBooking, findBooking } from "@/lib/bookings";
 import { lookupSchema } from "@/lib/schemas";
 
 type Lookup = z.output<typeof lookupSchema>;
@@ -44,19 +41,18 @@ export const Route = createFileRoute("/manage")({
 
 function ManagePage() {
   const { ref } = Route.useSearch();
-  const find = useServerFn(findBooking);
-  const cancel = useServerFn(cancelBooking);
+  const { data: account } = useQuery(accountQuery);
   const form = useForm<Lookup>({
     resolver: zodResolver(lookupSchema),
     defaultValues: { reference: ref ?? "", lastName: "" },
   });
 
   const lookup = useMutation({
-    mutationFn: (values: Lookup) => find({ data: values }),
+    mutationFn: (values: Lookup) => findBooking(values.reference, values.lastName),
     onMutate: () => cancellation.reset(),
   });
   const cancellation = useMutation({
-    mutationFn: (values: Lookup) => cancel({ data: values }),
+    mutationFn: (values: Lookup) => cancelBooking(values.reference, values.lastName),
     onSuccess: (result) => {
       if (result) toast.success("Your booking has been cancelled.");
       else toast.error("We couldn't find that booking.");
@@ -110,7 +106,11 @@ function ManagePage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="h-12 rounded-xl px-6 sm:mt-[1.375rem]" disabled={lookup.isPending}>
+            <Button
+              type="submit"
+              className="h-12 rounded-xl px-6 sm:mt-[1.375rem]"
+              disabled={lookup.isPending}
+            >
               {lookup.isPending ? "Searching…" : "Find booking"}
             </Button>
           </form>
@@ -123,47 +123,35 @@ function ManagePage() {
             </p>
           ) : null}
           {lookup.isSuccess && !booking ? (
-            <p className="rounded-3xl border border-dashed border-border p-8 text-center font-semibold">
-              We couldn't find a booking with that reference and last name.
-            </p>
+            <div className="rounded-3xl border border-dashed border-border p-8 text-center">
+              <p className="font-semibold">
+                We couldn't find a booking with that reference and last name.
+              </p>
+              {account === null ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Booked while signed in?{" "}
+                  <Link to="/auth" className="font-semibold text-foreground underline">
+                    Sign in
+                  </Link>{" "}
+                  to see it under My bookings.
+                </p>
+              ) : null}
+            </div>
           ) : null}
           {booking && !lookup.isPending ? (
             <>
               <BookingDetails booking={booking} />
               {booking.status === "confirmed" ? (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="mt-5 rounded-full text-destructive"
-                      disabled={cancellation.isPending}
-                    >
-                      {cancellation.isPending ? "Cancelling…" : "Cancel booking"}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Cancel booking {booking.reference}?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This cancels every flight and passenger on the booking. It can't be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Keep booking</AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        onClick={() =>
-                          cancellation.mutate({
-                            reference: booking.reference,
-                            lastName: booking.lastName,
-                          })
-                        }
-                      >
-                        Yes, cancel it
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <CancelBookingButton
+                  reference={booking.reference}
+                  busy={cancellation.isPending}
+                  onConfirm={() =>
+                    cancellation.mutate({
+                      reference: booking.reference,
+                      lastName: booking.lastName,
+                    })
+                  }
+                />
               ) : null}
             </>
           ) : null}

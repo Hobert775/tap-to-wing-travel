@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { AIRPORTS } from "./airports";
 import { todayInPortugal } from "./booking-rules";
-import { toFlight } from "./flights.server";
+import { toFlight } from "./flight-row";
 
 /** Flights in both directions between two airports. */
 export const getRouteFlights = createServerFn({ method: "GET" })

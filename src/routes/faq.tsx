@@ -43,6 +43,10 @@ const SECTIONS = [
         "Yes, during booking. Economy seats are free, extra-legroom seats in rows 10 and 20 cost €25 and Business class seats in rows 1 to 5 cost €150, per seat and per flight.",
       ],
       [
+        "Do I need an account?",
+        "No, you can book as a guest. With an account, your bookings are kept together under My bookings.",
+      ],
+      [
         "How many passengers can I book at once?",
         "Up to nine on one booking. We ask for the details of the lead passenger.",
       ],
@@ -53,11 +57,11 @@ const SECTIONS = [
     items: [
       [
         "Where do I find my booking?",
-        "Open Manage booking and enter your reference code and the lead passenger's last name.",
+        "If you booked while signed in, it's under My bookings. If you booked as a guest, open Manage booking and enter your reference code and the lead passenger's last name.",
       ],
       [
         "Can I cancel my booking?",
-        "Yes. Find it under Manage booking and choose Cancel booking. Cancelling covers the whole booking.",
+        "Yes. Find it under My bookings or Manage booking and choose Cancel booking. Cancelling covers the whole booking.",
       ],
       [
         "Can I change my flight?",
