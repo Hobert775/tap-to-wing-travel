@@ -95,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Flights from Lisbon, Porto and Faro to the world." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0c1b3d" },
+      { name: "theme-color", content: "#0b4624" },
     ],
     links: [
       {

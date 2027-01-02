@@ -239,7 +239,7 @@ export async function sendBookingStatusEmail(
 
   const stopoverHtml = stopoverTitle
     ? `
-      <div style="border:1px solid #bae6fd;border-radius:12px;padding:12px;margin:12px 0;background:#f0f9ff">
+      <div style="border:1px solid #bbf7d0;border-radius:12px;padding:12px;margin:12px 0;background:#f0fdf4">
         <p style="margin:0 0 6px;font-weight:700">${escapeHtml(stopoverTitle)}</p>
         <ul style="margin:0;padding-left:18px;font-size:12px;color:#334155">
           ${stopoverPerks.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
