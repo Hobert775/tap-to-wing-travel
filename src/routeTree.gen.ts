@@ -16,9 +16,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BaggageRouteImport } from './routes/baggage'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as ManageRouteImport } from './routes/manage'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as StopoverRouteImport } from './routes/stopover'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminCancellationsRouteImport } from './routes/admin.cancellations'
@@ -63,6 +65,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoyaltyRoute = LoyaltyRouteImport.update({
+  id: '/loyalty',
+  path: '/loyalty',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManageRoute = ManageRouteImport.update({
   id: '/manage',
   path: '/manage',
@@ -76,6 +83,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StopoverRoute = StopoverRouteImport.update({
+  id: '/stopover',
+  path: '/stopover',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -127,9 +139,11 @@ export interface FileRoutesByFullPath {
   '/baggage': typeof BaggageRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/loyalty': typeof LoyaltyRoute
   '/manage': typeof ManageRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/stopover': typeof StopoverRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellations': typeof AdminCancellationsRoute
   '/admin/flights': typeof AdminFlightsRoute
@@ -146,9 +160,11 @@ export interface FileRoutesByTo {
   '/baggage': typeof BaggageRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/loyalty': typeof LoyaltyRoute
   '/manage': typeof ManageRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/stopover': typeof StopoverRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellations': typeof AdminCancellationsRoute
   '/admin/flights': typeof AdminFlightsRoute
@@ -167,9 +183,11 @@ export interface FileRoutesById {
   '/baggage': typeof BaggageRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/loyalty': typeof LoyaltyRoute
   '/manage': typeof ManageRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/stopover': typeof StopoverRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellations': typeof AdminCancellationsRoute
   '/admin/flights': typeof AdminFlightsRoute
@@ -189,9 +207,11 @@ export interface FileRouteTypes {
     | '/baggage'
     | '/contact'
     | '/faq'
+    | '/loyalty'
     | '/manage'
     | '/reset-password'
     | '/search'
+    | '/stopover'
     | '/admin/bookings'
     | '/admin/cancellations'
     | '/admin/flights'
@@ -208,9 +228,11 @@ export interface FileRouteTypes {
     | '/baggage'
     | '/contact'
     | '/faq'
+    | '/loyalty'
     | '/manage'
     | '/reset-password'
     | '/search'
+    | '/stopover'
     | '/admin/bookings'
     | '/admin/cancellations'
     | '/admin/flights'
@@ -228,9 +250,11 @@ export interface FileRouteTypes {
     | '/baggage'
     | '/contact'
     | '/faq'
+    | '/loyalty'
     | '/manage'
     | '/reset-password'
     | '/search'
+    | '/stopover'
     | '/admin/bookings'
     | '/admin/cancellations'
     | '/admin/flights'
@@ -249,9 +273,11 @@ export interface RootRouteChildren {
   BaggageRoute: typeof BaggageRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  LoyaltyRoute: typeof LoyaltyRoute
   ManageRoute: typeof ManageRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  StopoverRoute: typeof StopoverRoute
   BookConfirmationRoute: typeof BookConfirmationRoute
   BookPassengersRoute: typeof BookPassengersRoute
   BookReviewRoute: typeof BookReviewRoute
@@ -309,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/loyalty': {
+      id: '/loyalty'
+      path: '/loyalty'
+      fullPath: '/loyalty'
+      preLoaderRoute: typeof LoyaltyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manage': {
       id: '/manage'
       path: '/manage'
@@ -328,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stopover': {
+      id: '/stopover'
+      path: '/stopover'
+      fullPath: '/stopover'
+      preLoaderRoute: typeof StopoverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -413,9 +453,11 @@ const rootRouteChildren: RootRouteChildren = {
   BaggageRoute: BaggageRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  LoyaltyRoute: LoyaltyRoute,
   ManageRoute: ManageRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  StopoverRoute: StopoverRoute,
   BookConfirmationRoute: BookConfirmationRoute,
   BookPassengersRoute: BookPassengersRoute,
   BookReviewRoute: BookReviewRoute,
