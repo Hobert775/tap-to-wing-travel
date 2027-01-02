@@ -369,4 +369,11 @@ export const PT = {
   "Popular airports": "Aeroportos populares",
   "All airports": "Todos os aeroportos",
   "Load more airports": "Carregar mais aeroportos",
+  "Legal Information Hub": "Centro de Informação Legal",
+  "Conditions of Carriage": "Condições de Transporte",
+  "Privacy Policy": "Política de Privacidade",
+  "Cookies Policy": "Política de Cookies",
+  "Cookies settings": "Definições de cookies",
+  "Terms and Conditions": "Termos e Condições",
+  Accessibility: "Acessibilidade",
 } as const;

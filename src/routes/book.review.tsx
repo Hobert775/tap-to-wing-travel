@@ -63,7 +63,7 @@ function Review({ trip }: { trip: Trip }) {
   }, [search]);
 
   const { data: account } = useQuery(accountQuery);
-  const { t, tx } = useI18n();
+  const { lang, t, tx } = useI18n();
   const here = useLocation({ select: (location) => location.href });
   const mutation = useMutation({
     mutationFn: (details: Passenger) =>
@@ -152,7 +152,14 @@ function Review({ trip }: { trip: Trip }) {
         <p className="mt-4 rounded-2xl bg-sky-soft p-4 text-sm">
           {t(
             "No payment is taken now. Confirming saves your booking and gives you a reference code.",
-          )}
+          )}{" "}
+          <Link to="/legal/terms" className="font-bold underline underline-offset-4">
+            {t("Terms and Conditions")}
+          </Link>{" "}
+          ({lang === "pt"
+            ? "sem reembolso após a reserva do voo"
+            : "no refund once flight has been booked"}
+          ).
         </p>
         {account ? (
           <p className="mt-3 text-sm text-muted-foreground">
