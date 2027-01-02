@@ -86,3 +86,39 @@ export const getDeals = createServerFn({ method: "GET" }).handler(async (): Prom
   }
   return [...deals.values()];
 });
+
+/** Active flights for the live flight tracker, optionally filtered by flight number or airport. */
+export const trackFlights = createServerFn({ method: "GET" })
+  .inputValidator((d) =>
+    z
+      .object({
+        query: z.string().trim().max(40).optional(),
+      })
+      .optional()
+      .parse(d),
+  )
+  .handler(async ({ data }): Promise<import("./booking-rules").Flight[]> => {
+    const { supabasePublic } = await import("@/integrations/supabase/client.server");
+    const today = todayInPortugal();
+    let req = supabasePublic
+      .from("flights")
+      .select("*")
+      .eq("active", true)
+      .or(`departure_date.is.null,departure_date.eq.${today}`)
+      .order("departure_time")
+      .limit(60);
+
+    const q = data?.query?.trim().toUpperCase();
+    if (q) {
+      req = req.or(
+        `flight_number.ilike.%${q}%,origin_code.ilike.%${q}%,destination_code.ilike.%${q}%,origin_city.ilike.%${q}%,destination_city.ilike.%${q}%`,
+      );
+    }
+
+    const { data: rows, error } = await req;
+    if (error) {
+      console.error(error);
+      throw new Error("We couldn't load live flights. Please try again.");
+    }
+    return rows.map(toFlight);
+  });

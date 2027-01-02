@@ -20,6 +20,7 @@ import { Logo } from "./logo";
 export const NAV_LINKS = [
   { to: "/", label: "Book a flight" },
   { to: "/manage", label: "Manage booking" },
+  { to: "/track", label: "Flight status" },
   { to: "/baggage", label: "Baggage" },
   { to: "/loyalty", label: "Loyalty" },
   { to: "/faq", label: "FAQ" },

@@ -3,6 +3,7 @@ export const PT = {
   // Menu, footer and shared
   "Book a flight": "Reservar voo",
   "Manage booking": "Gerir reserva",
+  "Flight status": "Estado dos voos",
   Baggage: "Bagagem",
   Loyalty: "Fidelização",
   Plan: "Planear",
