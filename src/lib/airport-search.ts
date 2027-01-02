@@ -23,6 +23,18 @@ const toOption = (row: Tables<"airports">): AirportOption => ({
 
 /** Fewer letters than this match too much to be useful. */
 export const MIN_SEARCH = 2;
+export const AIRPORTS_PAGE_SIZE = 100;
+
+export async function fetchAirportsPage(offset: number): Promise<AirportOption[]> {
+  const { data, error } = await supabase
+    .from("airports")
+    .select("*")
+    .order("city")
+    .order("iata_code")
+    .range(offset, offset + AIRPORTS_PAGE_SIZE - 1);
+  if (error) throw error;
+  return data.map(toOption);
+}
 
 /** Every airport in the world, by city, name, country or code. Close spellings count. */
 export const airportSearchQuery = (term: string) =>

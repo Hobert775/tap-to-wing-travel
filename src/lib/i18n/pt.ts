@@ -362,4 +362,10 @@ export const PT = {
   "Enter your name.": "Introduza o seu nome.",
   "Enter a subject.": "Introduza um assunto.",
   "Enter your message.": "Introduza a sua mensagem.",
+  "Loading airports…": "A carregar aeroportos…",
+  "All airports worldwide. Type to filter or scroll to browse.":
+    "Todos os aeroportos do mundo. Escreva para filtrar ou deslize para explorar.",
+  "Popular airports": "Aeroportos populares",
+  "All airports": "Todos os aeroportos",
+  "Load more airports": "Carregar mais aeroportos",
 } as const;

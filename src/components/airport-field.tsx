@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type UIEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandGroup,
@@ -10,7 +11,13 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { MIN_SEARCH, airportQuery, airportSearchQuery } from "@/lib/airport-search";
+import {
+  AIRPORTS_PAGE_SIZE,
+  MIN_SEARCH,
+  airportQuery,
+  airportSearchQuery,
+  fetchAirportsPage,
+} from "@/lib/airport-search";
 import { AIRPORTS, getAirport } from "@/lib/airports";
 import { useI18n } from "@/lib/i18n";
 
@@ -54,8 +61,26 @@ export function AirportField({
 
   const searching = text.trim().length >= MIN_SEARCH;
   const search = useQuery(airportSearchQuery(term));
+  const browse = useInfiniteQuery({
+    queryKey: ["airports", "all"],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => fetchAirportsPage(pageParam),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length === AIRPORTS_PAGE_SIZE ? allPages.length * AIRPORTS_PAGE_SIZE : undefined,
+    enabled: open && !searching,
+    staleTime: 10 * 60_000,
+  });
   const waiting = searching && (term !== text.trim() || search.isFetching);
-  const results = searching ? (search.data ?? []) : AIRPORTS;
+  const allWorldAirports = browse.data?.pages.flat() ?? [];
+  const results = searching ? (search.data ?? []) : allWorldAirports.length ? allWorldAirports : AIRPORTS;
+
+  function handleListScroll(event: UIEvent<HTMLDivElement>) {
+    if (searching || !browse.hasNextPage || browse.isFetchingNextPage) return;
+    const el = event.currentTarget;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 160) {
+      void browse.fetchNextPage();
+    }
+  }
 
   function close(next: boolean) {
     setOpen(next);
@@ -96,7 +121,9 @@ export function AirportField({
           />
           <p role="status" className="px-4 pt-3 text-xs font-bold text-muted-foreground">
             {!searching
-              ? t("Popular airports. Type to search them all.")
+              ? browse.isPending
+                ? t("Loading airports…")
+                : t("All airports worldwide. Type to filter or scroll to browse.")
               : waiting
                 ? t("Searching…")
                 : search.isError
@@ -105,8 +132,30 @@ export function AirportField({
                     ? t("Best matches")
                     : t("No airport matches that spelling.")}
           </p>
-          <CommandList className="max-h-none flex-1">
-            <CommandGroup>
+          <CommandList className="max-h-none flex-1" onScroll={handleListScroll}>
+            {!searching && allWorldAirports.length > 0 ? (
+              <CommandGroup heading={t("Popular airports")}>
+                {AIRPORTS.map((airport) => (
+                  <CommandItem
+                    key={`popular-${airport.code}`}
+                    value={`popular-${airport.code}`}
+                    onSelect={() => {
+                      onChange(airport.code);
+                      close(false);
+                    }}
+                    className="min-h-14 cursor-pointer gap-3 px-3"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">
+                        {cityOf(airport)}, {countryOf(airport)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-extrabold">{airport.code}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            <CommandGroup heading={!searching && allWorldAirports.length > 0 ? t("All airports") : undefined}>
               {results.map((airport) => (
                 <CommandItem
                   key={airport.code}
@@ -129,6 +178,20 @@ export function AirportField({
                 </CommandItem>
               ))}
             </CommandGroup>
+            {!searching && browse.hasNextPage ? (
+              <div className="p-3 text-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={browse.isFetchingNextPage}
+                  onClick={() => void browse.fetchNextPage()}
+                >
+                  {browse.isFetchingNextPage ? t("Loading…") : t("Load more airports")}
+                </Button>
+              </div>
+            ) : null}
           </CommandList>
         </Command>
       </DialogContent>
