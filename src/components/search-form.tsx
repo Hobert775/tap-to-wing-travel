@@ -22,6 +22,7 @@ import {
   diffDays,
   nightsLabel,
 } from "@/lib/stopover";
+import { TRAVEL_CLASSES, type TravelClass } from "@/lib/travel-classes";
 import { cn } from "@/lib/utils";
 
 import { AirportField } from "./airport-field";
@@ -36,6 +37,7 @@ export interface SearchValues {
   ret?: string | undefined;
   pax?: number;
   stopover?: number | undefined;
+  cabin?: TravelClass | undefined;
 }
 
 function Field({
@@ -71,6 +73,7 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
   );
   const [ret, setRet] = useState(initial.ret || addDays(depart, 7));
   const [pax, setPax] = useState(String(initial.pax || 1));
+  const [cabin, setCabin] = useState<TravelClass>(initial.cabin ?? "economy");
   const [stopoverEnabled, setStopoverEnabled] = useState(!!initial.stopover);
   const [stopoverNights, setStopoverNights] = useState(initial.stopover ?? 3);
   const [error, setError] = useState<TKey | "">("");
@@ -98,6 +101,7 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
         to,
         depart,
         pax: Number(pax),
+        cabin,
         ...(roundTrip ? { ret } : {}),
         ...(stopoverEnabled ? { stopover: stopoverNights } : {}),
       },
@@ -196,7 +200,25 @@ export function SearchForm({ initial = {} }: { initial?: SearchValues }) {
             </SelectContent>
           </Select>
         </Field>
-        <div className="flex items-end lg:col-span-2">
+        <Field
+          label={lang === "pt" ? "Classe" : "Class"}
+          htmlFor="cabin-class"
+          className="col-span-2 lg:col-span-4 xl:col-span-2"
+        >
+          <Select value={cabin} onValueChange={(val) => setCabin(val as TravelClass)}>
+            <SelectTrigger id="cabin-class" className={TRIGGER}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TRAVEL_CLASSES.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name[lang]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <div className="col-span-2 flex items-end lg:col-span-2 xl:col-span-12">
           <Button
             type="submit"
             className="h-12 w-full rounded-xl bg-sky text-base font-extrabold text-sky-foreground hover:bg-sky/85"

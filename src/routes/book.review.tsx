@@ -187,6 +187,7 @@ function Review({ trip }: { trip: Trip }) {
           passengers={search.pax}
           seats={seats}
           stopoverNights={search.stopover}
+          cabin={search.cabin}
         />
         <FlightHelper
           routeContext={`${trip.outbound.originCode} -> ${trip.outbound.destinationCode}, ${search.depart}, ${search.pax} pax`}

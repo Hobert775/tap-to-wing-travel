@@ -3,6 +3,7 @@ import { Check, MapPin } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { seatsFee } from "@/lib/seats";
 import { STOPOVER_HUB, nightsLabel, stopoverHubLabel } from "@/lib/stopover";
+import { classFare, getTravelClass, type TravelClass } from "@/lib/travel-classes";
 import type { SeatChoice } from "@/lib/trip";
 
 import { ItineraryLeg } from "./itinerary";
@@ -15,6 +16,7 @@ export function TripSummary({
   passengers,
   seats,
   stopoverNights,
+  cabin = "economy",
 }: {
   trip: Trip;
   departureDate: string;
@@ -22,9 +24,15 @@ export function TripSummary({
   passengers: number;
   seats?: SeatChoice;
   stopoverNights?: number | undefined;
+  cabin?: TravelClass | undefined;
 }) {
   const { lang, t, price } = useI18n();
   const seatTotal = seats ? seatsFee(seats.outbound) + seatsFee(seats.inbound) : 0;
+  const cabinInfo = getTravelClass(cabin);
+  const fareTotal =
+    (classFare(trip.outbound.price, cabin) +
+      (trip.inbound ? classFare(trip.inbound.price, cabin) : 0)) *
+    passengers;
   const hubCity = trip.outbound.stops
     ? stopoverHubLabel(trip.outbound, lang)
     : lang === "pt"
@@ -92,12 +100,27 @@ export function TripSummary({
           </div>
         ) : null}
       </div>
-      <div className="mt-6 rounded-2xl bg-sky-soft p-4">
+      <div className="mt-5 rounded-2xl border border-border bg-muted/40 p-3.5">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          {lang === "pt" ? "Classe de viagem" : "Travel class"}
+        </p>
+        <p className="mt-1 text-sm font-extrabold">{cabinInfo.name[lang]}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{cabinInfo.summary[lang]}</p>
+        <ul className="mt-2 space-y-1 text-xs">
+          {cabinInfo.perks[lang].map((perk) => (
+            <li key={perk} className="flex items-center gap-1.5">
+              <Check className="size-3.5 shrink-0 text-ring" aria-hidden="true" />
+              <span>{perk}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-4 rounded-2xl bg-sky-soft p-4">
         {seats ? (
           <dl className="mb-3 space-y-1 border-b border-navy/10 pb-3 text-sm">
             <div className="flex justify-between gap-3">
               <dt>{t("Fares")}</dt>
-              <dd className="font-bold">{price(trip.total)}</dd>
+              <dd className="font-bold">{price(fareTotal)}</dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt>{t("Seat fees")}</dt>
@@ -111,7 +134,7 @@ export function TripSummary({
               n: passengers,
             })}
           </p>
-          <p className="text-2xl font-extrabold">{price(trip.total + seatTotal)}</p>
+          <p className="text-2xl font-extrabold">{price(fareTotal + seatTotal)}</p>
         </div>
       </div>
     </aside>

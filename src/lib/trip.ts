@@ -10,6 +10,7 @@ export const tripSearchSchema = z.object({
   ret: z.string().optional().catch(undefined),
   pax: z.number().default(1).catch(1),
   stopover: z.number().int().min(1).max(5).optional().catch(undefined),
+  cabin: z.enum(["economy", "premium", "business", "first"]).default("economy").catch("economy"),
 });
 
 // Holds what the traveller is typing between booking steps. Saved bookings live in the database.

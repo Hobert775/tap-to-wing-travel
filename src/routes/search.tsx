@@ -34,6 +34,7 @@ import {
 import { routeFlightsQuery } from "@/lib/flight-queries";
 import { getT, useI18n } from "@/lib/i18n";
 import { STOPOVER_HUB, isStopoverEligible, nightsLabel } from "@/lib/stopover";
+import { TRAVEL_CLASSES, classFare, getTravelClass, type TravelClass } from "@/lib/travel-classes";
 
 const searchSchema = z.object({
   from: z.string().default("").catch(""),
@@ -47,6 +48,7 @@ const searchSchema = z.object({
   max: z.number().optional().catch(undefined),
   sort: z.string().optional().catch(undefined),
   stopover: z.number().int().min(1).max(5).optional().catch(undefined),
+  cabin: z.enum(["economy", "premium", "business", "first"]).default("economy").catch("economy"),
 });
 
 export const Route = createFileRoute("/search")({
@@ -156,6 +158,9 @@ function Results() {
     });
   const clearFilters = () => update({ stops: undefined, time: undefined, max: undefined });
 
+  const cabin: TravelClass = search.cabin ?? "economy";
+  const cabinInfo = getTravelClass(cabin);
+
   function select(flight: Flight) {
     if (roundTrip && !chosen) {
       navigate({
@@ -175,6 +180,7 @@ function Results() {
         out: chosen?.id ?? flight.id,
         depart: search.depart,
         pax,
+        cabin,
         ...(chosen && search.ret ? { back: flight.id, ret: search.ret } : {}),
         ...(search.stopover ? { stopover: search.stopover } : {}),
       },
@@ -217,6 +223,7 @@ function Results() {
                   ret: search.ret,
                   pax,
                   stopover: search.stopover,
+                  cabin,
                 }}
               />
             </div>
@@ -243,6 +250,24 @@ function Results() {
         </div>
 
         <section aria-label={t("Flights")} className="order-1 min-w-0 lg:order-2">
+          <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label={lang === "pt" ? "Classe de viagem" : "Travel class"}>
+            {TRAVEL_CLASSES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={cabin === item.id}
+                onClick={() => update({ cabin: item.id })}
+                className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  cabin === item.id
+                    ? "border-navy bg-navy text-navy-foreground"
+                    : "border-border bg-card text-foreground hover:border-ring"
+                }`}
+              >
+                {item.name[lang]}
+              </button>
+            ))}
+          </div>
+
           {search.stopover ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ring/30 bg-sky-soft/60 p-4">
               <p className="text-sm font-semibold">
@@ -351,13 +376,22 @@ function Results() {
                       ) : null}
                     </div>
                     <FlightRoute flight={flight} stopoverNights={search.stopover} />
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      <span className="font-bold text-foreground">{cabinInfo.name[lang]}</span> ·{" "}
+                      {cabinInfo.summary[lang]}
+                    </p>
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-dashed border-border p-5 md:flex-col md:justify-center md:border-t-0 md:border-l">
                     <div className="md:text-center">
-                      <p className="text-2xl font-extrabold">{price(flight.price)}</p>
+                      <p className="text-2xl font-extrabold">
+                        {price(classFare(flight.price, cabin))}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {pax > 1
-                          ? t("{price} for {n}", { price: price(flight.price * pax), n: pax })
+                          ? t("{price} for {n}", {
+                              price: price(classFare(flight.price, cabin) * pax),
+                              n: pax,
+                            })
                           : t("per person")}
                       </p>
                     </div>

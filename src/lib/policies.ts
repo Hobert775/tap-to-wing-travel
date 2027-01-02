@@ -25,12 +25,17 @@ TAPSKY Airlines — Fare, Seat & Baggage Policies:
 - Surfboards, bikes, golf sets, and large instruments can travel in the hold.
 - Passengers must contact TAPSKY at least 48 hours before departure so space can be reserved.
 
-5. Fares, Seats & Booking Rules:
+5. Travel Classes & Seat Selection:
+- Four main classes of travel:
+  - First Class: The most luxurious option, with private suites or spacious seats, premium dining, and exclusive services (Row 1).
+  - Business Class: Premium seats, often reclining into beds, priority boarding, better meals, and lounge access (Rows 2 to 5).
+  - Premium Economy: More legroom, wider seats, and improved services compared with standard economy (Exit rows 10 and 20).
+  - Economy Class: The standard and usually most affordable option, with regular seating and basic onboard services (Standard rows 6 to 30).
 - Up to 9 passengers per booking.
 - Seat selection fees (per seat, per flight):
-  - Economy seats: Free (€0)
-  - Extra-legroom seats (rows 10 and 20): €25
-  - Business class seats (rows 1 to 5): €150
+  - Economy Class seats: Free (€0)
+  - Premium Economy / Extra-legroom seats (rows 10 and 20): €25
+  - Business & First Class seats (rows 1 to 5): €150
 - Payment: No online payment is taken at the moment. Confirming saves the booking and provides a 8-character reference code starting with TS (e.g. TS7K4M2P).
 - Changes & Cancellations: Flight changes are not available online yet; travellers can cancel the whole booking under "My bookings" or "Manage booking" and book again.
 - Airport check-in / arrival: Arrive at least 2 hours before European flights and 3 hours before long-haul flights.

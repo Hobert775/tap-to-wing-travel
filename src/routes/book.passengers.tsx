@@ -66,6 +66,7 @@ function PassengersPage() {
                 returnDate={search.ret}
                 passengers={search.pax}
                 stopoverNights={search.stopover}
+                cabin={search.cabin}
               />
               <FlightHelper
                 routeContext={`${trip.outbound.originCode} -> ${trip.outbound.destinationCode}, ${search.depart}, ${search.pax} pax`}
