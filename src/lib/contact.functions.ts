@@ -9,7 +9,7 @@ export const submitContactEnquiry = createServerFn({ method: "POST" })
     await sendContactEnquiryEmail({
       name: data.name,
       email: data.email,
-      reference: data.reference || undefined,
+      ...(data.reference ? { reference: data.reference } : {}),
       subject: data.subject,
       message: data.message,
     });

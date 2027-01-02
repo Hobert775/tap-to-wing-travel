@@ -7,7 +7,7 @@ const DEFAULT_MODEL = "google/gemini-2.5-flash";
 export interface HelperRequest {
   question: string;
   lang: Lang;
-  routeContext?: string;
+  routeContext?: string | undefined;
 }
 
 export interface HelperResponse {
@@ -52,7 +52,7 @@ function parseHelperJson(raw: string, fallbackQuestion: string, lang: Lang): Hel
 }
 
 export async function askPolicyHelper(input: HelperRequest): Promise<HelperResponse> {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) {
     throw new Error("AI Gateway is not configured.");
   }

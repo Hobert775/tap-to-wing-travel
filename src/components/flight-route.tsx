@@ -10,7 +10,7 @@ export function FlightRoute({
   stopoverNights,
 }: {
   flight: Flight;
-  stopoverNights?: number;
+  stopoverNights?: number | undefined;
 }) {
   const { lang, t, city } = useI18n();
   const hasStopover = !!stopoverNights && isStopoverEligible(flight);

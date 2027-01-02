@@ -16,7 +16,7 @@ async function sendEmail(input: {
   text: string;
   replyTo?: string;
 }): Promise<EmailSendResult> {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env["RESEND_API_KEY"];
   if (!apiKey) {
     console.info("[email] RESEND_API_KEY not set; skipping email delivery:", {
       to: input.to,
@@ -25,7 +25,7 @@ async function sendEmail(input: {
     return { sent: false, reason: "not_configured" };
   }
 
-  const from = process.env.EMAIL_FROM || DEFAULT_FROM;
+  const from = process.env["EMAIL_FROM"] || DEFAULT_FROM;
   try {
     const response = await fetch(RESEND_API_URL, {
       method: "POST",
@@ -187,7 +187,7 @@ export async function sendContactEnquiryEmail(input: {
   subject: string;
   message: string;
 }): Promise<EmailSendResult> {
-  const supportEmail = process.env.SUPPORT_EMAIL || "support@tapsky.example";
+  const supportEmail = process.env["SUPPORT_EMAIL"] || "support@tapsky.example";
   const refLine = input.reference ? `Booking reference: ${input.reference}\n` : "";
   const text = `From: ${input.name} <${input.email}>\n${refLine}Subject: ${input.subject}\n\n${input.message}`;
   const html = `
