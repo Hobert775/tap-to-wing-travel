@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 
 import { BookingSteps } from "@/components/booking-steps";
+import { FlightHelper } from "@/components/flight-helper";
 import { SeatLegend, SeatMap } from "@/components/seat-map";
 import { TripGuard, type Trip } from "@/components/trip-guard";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,9 @@ function SeatPicker({ trip }: { trip: Trip }) {
               {t("Back to passenger details")}
             </Link>
           </Button>
+          <FlightHelper
+            routeContext={`${trip.outbound.originCode} -> ${trip.outbound.destinationCode}, ${search.depart}, ${search.pax} pax`}
+          />
         </aside>
 
         <div className="min-w-0 lg:order-1">

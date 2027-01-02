@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { BookingDetails } from "@/components/booking-details";
 import { BookingSteps } from "@/components/booking-steps";
+import { FlightHelper } from "@/components/flight-helper";
 import { Button } from "@/components/ui/button";
 import { accountQuery } from "@/lib/account";
 import { findBooking } from "@/lib/bookings";
@@ -104,6 +105,15 @@ function ConfirmationPage() {
         <Button asChild variant="outline" className="rounded-full">
           <Link to="/">{t("Book another flight")}</Link>
         </Button>
+      </div>
+      <div className="mt-8">
+        <FlightHelper
+          routeContext={
+            booking
+              ? `${booking.reference} · ${booking.outbound.originCode} -> ${booking.outbound.destinationCode}, ${booking.departureDate}`
+              : saved.reference
+          }
+        />
       </div>
     </div>
   );

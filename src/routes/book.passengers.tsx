@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { BookingSteps } from "@/components/booking-steps";
+import { FlightHelper } from "@/components/flight-helper";
 import { TripGuard } from "@/components/trip-guard";
 import { TripSummary } from "@/components/trip-summary";
 import { Button } from "@/components/ui/button";
@@ -58,13 +59,18 @@ function PassengersPage() {
         {(trip) => (
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem]">
             <PassengerForm />
-            <TripSummary
-              trip={trip}
-              departureDate={search.depart}
-              returnDate={search.ret}
-              passengers={search.pax}
-              stopoverNights={search.stopover}
-            />
+            <div className="space-y-6">
+              <TripSummary
+                trip={trip}
+                departureDate={search.depart}
+                returnDate={search.ret}
+                passengers={search.pax}
+                stopoverNights={search.stopover}
+              />
+              <FlightHelper
+                routeContext={`${trip.outbound.originCode} -> ${trip.outbound.destinationCode}, ${search.depart}, ${search.pax} pax`}
+              />
+            </div>
           </div>
         )}
       </TripGuard>

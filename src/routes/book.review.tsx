@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { BookingSteps } from "@/components/booking-steps";
+import { FlightHelper } from "@/components/flight-helper";
 import { TripGuard, type Trip } from "@/components/trip-guard";
 import { TripSummary } from "@/components/trip-summary";
 import { Button } from "@/components/ui/button";
@@ -178,14 +179,19 @@ function Review({ trip }: { trip: Trip }) {
           {busy ? t("Confirming…") : t("Confirm Booking")}
         </Button>
       </div>
-      <TripSummary
-        trip={trip}
-        departureDate={search.depart}
-        returnDate={search.ret}
-        passengers={search.pax}
-        seats={seats}
-        stopoverNights={search.stopover}
-      />
+      <div className="space-y-6">
+        <TripSummary
+          trip={trip}
+          departureDate={search.depart}
+          returnDate={search.ret}
+          passengers={search.pax}
+          seats={seats}
+          stopoverNights={search.stopover}
+        />
+        <FlightHelper
+          routeContext={`${trip.outbound.originCode} -> ${trip.outbound.destinationCode}, ${search.depart}, ${search.pax} pax`}
+        />
+      </div>
     </div>
   );
 }
