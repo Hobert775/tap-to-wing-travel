@@ -11,10 +11,18 @@ export const getOccupiedSeats = createServerFn({ method: "GET" })
 
 const flightSummarySchema = z.object({
   flightNumber: z.string(),
+  airline: z.string(),
+  aircraft: z.string(),
   originCode: z.string(),
+  originCity: z.string(),
   destinationCode: z.string(),
+  destinationCity: z.string(),
   departureTime: z.string(),
   arrivalTime: z.string(),
+  arrivalDayOffset: z.number().int(),
+  durationMinutes: z.number().int(),
+  stops: z.number().int(),
+  stopCities: z.string().nullable(),
 });
 
 const bookingEmailSchema = z.object({
@@ -30,6 +38,7 @@ const bookingEmailSchema = z.object({
   outboundSeats: z.array(z.string()),
   returnSeats: z.array(z.string()),
   total: z.number(),
+  stopoverNights: z.number().int().min(1).max(5).optional(),
   outbound: flightSummarySchema,
   inbound: flightSummarySchema.nullable(),
 });

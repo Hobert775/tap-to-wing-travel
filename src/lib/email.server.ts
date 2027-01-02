@@ -1,5 +1,7 @@
-import { formatDate, formatPrice, type Flight } from "./booking-rules";
+import { formatDate, formatDuration, formatPrice, stopsLabel, type Flight } from "./booking-rules";
 import type { Lang } from "./i18n/lang";
+import { cityName } from "./i18n/places";
+import { STOPOVER_HUB, nightsLabel, stopoverHubLabel } from "./stopover";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 const DEFAULT_FROM = "TAPSKY Airlines <onboarding@resend.dev>";
@@ -63,21 +65,45 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function flightSummaryLine(
-  flight: Pick<
-    Flight,
-    "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime"
-  >,
+type EmailFlightSummary = Pick<
+  Flight,
+  | "flightNumber"
+  | "airline"
+  | "aircraft"
+  | "originCode"
+  | "originCity"
+  | "destinationCode"
+  | "destinationCity"
+  | "departureTime"
+  | "arrivalTime"
+  | "arrivalDayOffset"
+  | "durationMinutes"
+  | "stops"
+  | "stopCities"
+>;
+
+function flightSummaryLines(
+  label: string,
+  flight: EmailFlightSummary,
   date: string,
   seats: string[],
   lang: Lang,
-): string {
-  const seatText = seats.length
+): { heading: string; route: string; meta: string; seatsLine: string | null } {
+  const fromCity = cityName(flight.originCity, lang);
+  const toCity = cityName(flight.destinationCity, lang);
+  const arrivalOffset =
+    flight.arrivalDayOffset !== 0
+      ? ` (${flight.arrivalDayOffset > 0 ? "+" : "−"}${Math.abs(flight.arrivalDayOffset)})`
+      : "";
+  const heading = `${label}: ${fromCity} (${flight.originCode}) → ${toCity} (${flight.destinationCode})`;
+  const route = `${formatDate(date, lang)} · ${flight.departureTime}–${flight.arrivalTime}${arrivalOffset}`;
+  const meta = `${flight.airline} ${flight.flightNumber} · ${flight.aircraft} · ${formatDuration(flight.durationMinutes)} · ${stopsLabel(flight, lang)}`;
+  const seatsLine = seats.length
     ? lang === "pt"
-      ? ` · Lugares: ${seats.join(", ")}`
-      : ` · Seats: ${seats.join(", ")}`
-    : "";
-  return `${flight.flightNumber}: ${flight.originCode} → ${flight.destinationCode} (${formatDate(date, lang)}, ${flight.departureTime}–${flight.arrivalTime})${seatText}`;
+      ? `Lugares: ${seats.join(", ")}`
+      : `Seats: ${seats.join(", ")}`
+    : null;
+  return { heading, route, meta, seatsLine };
 }
 
 export interface BookingEmailPayload {
@@ -93,14 +119,9 @@ export interface BookingEmailPayload {
   outboundSeats: string[];
   returnSeats: string[];
   total: number;
-  outbound: Pick<
-    Flight,
-    "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime"
-  >;
-  inbound: Pick<
-    Flight,
-    "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime"
-  > | null;
+  stopoverNights?: number | undefined;
+  outbound: EmailFlightSummary;
+  inbound: EmailFlightSummary | null;
 }
 
 export async function sendBookingStatusEmail(
@@ -108,15 +129,22 @@ export async function sendBookingStatusEmail(
 ): Promise<EmailSendResult> {
   const pt = payload.lang === "pt";
   const fullName = `${payload.firstName} ${payload.lastName}`.trim();
-  const outboundLine = flightSummaryLine(
+  const outboundBlock = flightSummaryLines(
+    pt ? "Ida" : "Outbound",
     payload.outbound,
     payload.departureDate,
     payload.outboundSeats,
     payload.lang,
   );
-  const inboundLine =
+  const inboundBlock =
     payload.inbound && payload.returnDate
-      ? flightSummaryLine(payload.inbound, payload.returnDate, payload.returnSeats, payload.lang)
+      ? flightSummaryLines(
+          pt ? "Regresso" : "Return",
+          payload.inbound,
+          payload.returnDate,
+          payload.returnSeats,
+          payload.lang,
+        )
       : null;
 
   const isConfirmed = payload.kind === "confirmed";
@@ -144,29 +172,92 @@ export async function sendBookingStatusEmail(
       ? `Olá ${fullName}, confirmamos o cancelamento da reserva ${payload.reference}.`
       : `Hello ${fullName}, this confirms that booking ${payload.reference} has been cancelled.`;
 
+  const hubCity = payload.outbound.stops
+    ? stopoverHubLabel(payload.outbound, payload.lang)
+    : pt
+      ? STOPOVER_HUB.cityPt
+      : STOPOVER_HUB.city;
+
+  const stopoverTitle = payload.stopoverNights
+    ? pt
+      ? `Stopover incluído: ${nightsLabel(payload.stopoverNights, payload.lang)} em ${hubCity}`
+      : `Included stopover: ${nightsLabel(payload.stopoverNights, payload.lang)} in ${hubCity}`
+    : null;
+
+  const stopoverPerks = payload.stopoverNights
+    ? pt
+      ? [
+          "Stopover gratuito (até 5 noites)",
+          "Descontos em hotéis parceiros (até -20%)",
+          "Sem aumento na tarifa aérea",
+        ]
+      : [
+          "Free stopover (up to 5 nights)",
+          "Discounted hotel partners (up to -20%)",
+          "No fare increase",
+        ]
+    : [];
+
   const totalLabel = pt ? "Total" : "Total";
   const paxLabel = pt ? "Passageiros" : "Passengers";
+  const refLabel = pt ? "Código de reserva" : "Booking reference";
   const totalFormatted = formatPrice(payload.total, payload.lang);
 
   const textLines = [
     heading,
     "",
     intro,
+    `${refLabel}: ${payload.reference}`,
     "",
-    outboundLine,
-    ...(inboundLine ? [inboundLine] : []),
+    outboundBlock.heading,
+    outboundBlock.route,
+    outboundBlock.meta,
+    ...(outboundBlock.seatsLine ? [outboundBlock.seatsLine] : []),
+    ...(stopoverTitle ? ["", stopoverTitle, ...stopoverPerks.map((p) => `- ${p}`)] : []),
+    ...(inboundBlock
+      ? [
+          "",
+          inboundBlock.heading,
+          inboundBlock.route,
+          inboundBlock.meta,
+          ...(inboundBlock.seatsLine ? [inboundBlock.seatsLine] : []),
+        ]
+      : []),
+    "",
     `${paxLabel}: ${payload.passengers}`,
     `${totalLabel}: ${totalFormatted}`,
   ];
 
+  const renderLegHtml = (leg: ReturnType<typeof flightSummaryLines>) => `
+    <div style="margin-bottom:12px">
+      <p style="margin:0 0 2px;font-weight:700">${escapeHtml(leg.heading)}</p>
+      <p style="margin:0 0 2px;font-size:14px">${escapeHtml(leg.route)}</p>
+      <p style="margin:0;font-size:12px;color:#475569">${escapeHtml(leg.meta)}</p>
+      ${leg.seatsLine ? `<p style="margin:4px 0 0;font-size:12px;color:#0f172a"><strong>${escapeHtml(leg.seatsLine)}</strong></p>` : ""}
+    </div>
+  `;
+
+  const stopoverHtml = stopoverTitle
+    ? `
+      <div style="border:1px solid #bae6fd;border-radius:12px;padding:12px;margin:12px 0;background:#f0f9ff">
+        <p style="margin:0 0 6px;font-weight:700">${escapeHtml(stopoverTitle)}</p>
+        <ul style="margin:0;padding-left:18px;font-size:12px;color:#334155">
+          ${stopoverPerks.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+        </ul>
+      </div>
+    `
+    : "";
+
   const html = `
     <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;color:#0f172a;line-height:1.5">
-      <h1 style="font-size:20px;margin-bottom:8px">${escapeHtml(heading)}</h1>
+      <h1 style="font-size:20px;margin-bottom:6px">${escapeHtml(heading)}</h1>
       <p style="margin-top:0;color:#475569">${escapeHtml(intro)}</p>
+      <p style="margin:0 0 12px;font-size:13px">${escapeHtml(refLabel)}: <strong style="letter-spacing:0.1em">${escapeHtml(payload.reference)}</strong></p>
       <div style="border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin:16px 0;background:#f8fafc">
-        <p style="margin:0 0 8px"><strong>${escapeHtml(outboundLine)}</strong></p>
-        ${inboundLine ? `<p style="margin:0 0 8px"><strong>${escapeHtml(inboundLine)}</strong></p>` : ""}
-        <p style="margin:0;color:#475569">${escapeHtml(paxLabel)}: ${payload.passengers} · ${escapeHtml(totalLabel)}: <strong>${escapeHtml(totalFormatted)}</strong></p>
+        ${renderLegHtml(outboundBlock)}
+        ${stopoverHtml}
+        ${inboundBlock ? `<div style="border-top:1px dashed #cbd5e1;padding-top:12px;margin-top:12px">${renderLegHtml(inboundBlock)}</div>` : ""}
+        <p style="margin:12px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;color:#475569">${escapeHtml(paxLabel)}: ${payload.passengers} · ${escapeHtml(totalLabel)}: <strong style="color:#0f172a">${escapeHtml(totalFormatted)}</strong></p>
       </div>
       <p style="font-size:12px;color:#64748b">TAPSKY Airlines</p>
     </div>

@@ -42,13 +42,38 @@ function toBooking(row: BookingRow) {
   };
 }
 
-function toFlightEmailSummary(flight: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime">) {
+function toFlightEmailSummary(
+  flight: Pick<
+    Flight,
+    | "flightNumber"
+    | "airline"
+    | "aircraft"
+    | "originCode"
+    | "originCity"
+    | "destinationCode"
+    | "destinationCity"
+    | "departureTime"
+    | "arrivalTime"
+    | "arrivalDayOffset"
+    | "durationMinutes"
+    | "stops"
+    | "stopCities"
+  >,
+) {
   return {
     flightNumber: flight.flightNumber,
+    airline: flight.airline,
+    aircraft: flight.aircraft,
     originCode: flight.originCode,
+    originCity: flight.originCity,
     destinationCode: flight.destinationCode,
+    destinationCity: flight.destinationCity,
     departureTime: flight.departureTime,
     arrivalTime: flight.arrivalTime,
+    arrivalDayOffset: flight.arrivalDayOffset,
+    durationMinutes: flight.durationMinutes,
+    stops: flight.stops,
+    stopCities: flight.stopCities,
   };
 }
 
@@ -65,8 +90,9 @@ function notifyBookingEmail(
     outboundSeats: string[];
     returnSeats: string[];
     total: number;
-    outbound: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime">;
-    inbound: Pick<Flight, "flightNumber" | "originCode" | "destinationCode" | "departureTime" | "arrivalTime"> | null;
+    stopoverNights?: number | undefined;
+    outbound: Parameters<typeof toFlightEmailSummary>[0];
+    inbound: Parameters<typeof toFlightEmailSummary>[0] | null;
   },
 ) {
   void sendBookingConfirmationEmail({
@@ -83,6 +109,7 @@ function notifyBookingEmail(
       outboundSeats: booking.outboundSeats,
       returnSeats: booking.returnSeats,
       total: booking.total,
+      ...(booking.stopoverNights ? { stopoverNights: booking.stopoverNights } : {}),
       outbound: toFlightEmailSummary(booking.outbound),
       inbound: booking.inbound ? toFlightEmailSummary(booking.inbound) : null,
     },
@@ -100,6 +127,7 @@ export async function createBooking(input: {
   passengers: number;
   outboundSeats: string[];
   returnSeats: string[];
+  stopoverNights?: number | undefined;
 }): Promise<{ ok: true; reference: string } | { ok: false; error: string }> {
   const { passenger, outbound, inbound, departureDate, passengers, outboundSeats } = input;
   const returnDate = inbound ? input.returnDate : null;
@@ -143,6 +171,7 @@ export async function createBooking(input: {
         outboundSeats,
         returnSeats,
         total: quote.total + seatFee,
+        stopoverNights: input.stopoverNights,
         outbound,
         inbound,
       });

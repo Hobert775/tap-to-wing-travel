@@ -75,6 +75,7 @@ function Review({ trip }: { trip: Trip }) {
         passengers: search.pax,
         outboundSeats: seats.outbound,
         returnSeats: trip.inbound ? seats.inbound : [],
+        stopoverNights: search.stopover,
       }),
     onSuccess: (result, details) => {
       if (!result.ok) {
